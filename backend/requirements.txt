@@ -2,7 +2,16 @@ fastapi
 uvicorn[standard]
 python-dotenv
 pydantic
+langchain-core
 langchain-postgres
+langchain-ollama
 langchain-google-genai
+pgvector
 sentence-transformers
+torch
+numpy
 asyncpg
+psycopg[binary]
+psycopg-pool
+httpx
+tqdm

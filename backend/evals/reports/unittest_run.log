@@ -1,0 +1,67 @@
+test_chat_route_with_and_without_eval_trace_and_memory (test_api_routes.TestAPIRoutes.test_chat_route_with_and_without_eval_trace_and_memory) ... ok
+test_compare_route_backwards_compat_and_eval_trace (test_api_routes.TestAPIRoutes.test_compare_route_backwards_compat_and_eval_trace) ... ok
+test_health_route (test_api_routes.TestAPIRoutes.test_health_route) ... ok
+test_retrieval_route_backwards_compat_and_eval_trace (test_api_routes.TestAPIRoutes.test_retrieval_route_backwards_compat_and_eval_trace) ... ok
+test_rewrite_route_backwards_compat_and_eval_trace (test_api_routes.TestAPIRoutes.test_rewrite_route_backwards_compat_and_eval_trace) ... ok
+test_lexical_verbatim_and_cosine_gates (test_eval_metrics.TestLeakageCheck.test_lexical_verbatim_and_cosine_gates) ... ok
+test_split_and_prompt_isolation (test_eval_metrics.TestLeakageCheck.test_split_and_prompt_isolation) ... ok
+test_token_helpers_directly (test_eval_metrics.TestLeakageCheck.test_token_helpers_directly) ... ok
+test_canonical_pg18_section_parser_and_artifact_rejection (test_eval_metrics.TestMatching.test_canonical_pg18_section_parser_and_artifact_rejection) ... ok
+test_fixed_rank_dedup_and_mega_chunk_exclusion (test_eval_metrics.TestMatching.test_fixed_rank_dedup_and_mega_chunk_exclusion) ... ok
+test_is_section_child_hierarchy (test_eval_metrics.TestMatching.test_is_section_child_hierarchy) ... ok
+test_ap_bounded_when_num_relevant_exceeds_k (test_eval_metrics.TestRetrievalMetrics.test_ap_bounded_when_num_relevant_exceeds_k) ... ok
+test_child_before_canonical_ndcg_and_fixed_rank_dedup_metrics (test_eval_metrics.TestRetrievalMetrics.test_child_before_canonical_ndcg_and_fixed_rank_dedup_metrics) ... ok
+test_kendall_tau_and_overlap (test_eval_metrics.TestRetrievalMetrics.test_kendall_tau_and_overlap) ... ok
+test_stratum_6_refuse_vs_clarify_pg18_change_and_hard_neg_suppression (test_eval_metrics.TestRetrievalMetrics.test_stratum_6_refuse_vs_clarify_pg18_change_and_hard_neg_suppression) ... ok
+test_benjamini_hochberg_matches_scipy (test_eval_metrics.TestStats.test_benjamini_hochberg_matches_scipy) ... ok
+test_cluster_bootstrap_ci (test_eval_metrics.TestStats.test_cluster_bootstrap_ci) ... ok
+test_fisher_paired_randomization_exact_and_cluster_mc (test_eval_metrics.TestStats.test_fisher_paired_randomization_exact_and_cluster_mc) ... ok
+test_mcnemar_exact_and_edwards_chi2 (test_eval_metrics.TestStats.test_mcnemar_exact_and_edwards_chi2) ... ok
+test_build_context_uses_full_content_with_char_cap_and_snippet_fallback (test_generator.TestAnswerGenerator.test_build_context_uses_full_content_with_char_cap_and_snippet_fallback) ... ok
+test_default_answer (test_generator.TestAnswerGenerator.test_default_answer) ... ok
+test_parse_payload_regex_fence_and_error_fallbacks (test_generator.TestAnswerGenerator.test_parse_payload_regex_fence_and_error_fallbacks) ... Failed to parse generator LLM output, returning default answer. error=Expecting value: line 1 column 1 (char 0) output='plain text without braces'
+Failed to parse generator LLM output, returning default answer. error=Expected JSON object, got list output='[1, 2, 3]'
+Failed to parse extracted JSON from generator output, returning default answer. err1=Expecting property name enclosed in double quotes: line 1 column 2 (char 1) err2=Expecting property name enclosed in double quotes: line 1 column 2 (char 1) output='{invalid: json}'
+ok
+test_generate_with_trace_no_chain (test_generator.TestAnswerGeneratorAsync.test_generate_with_trace_no_chain) ... ok
+test_generate_with_trace_success_and_error (test_generator.TestAnswerGeneratorAsync.test_generate_with_trace_success_and_error) ... Answer generation failed due to network/API error: upstream reset. Returning default answer.
+ok
+test_batching_char_cap_and_score_clamping (test_jev_reranker.TestJevRerankerAsync.test_batching_char_cap_and_score_clamping) ... ok
+test_empty_docs_and_missing_key_fallbacks (test_jev_reranker.TestJevRerankerAsync.test_empty_docs_and_missing_key_fallbacks) ... ok
+test_httpx_http_status_and_timeout_error_fallbacks (test_jev_reranker.TestJevRerankerAsync.test_httpx_http_status_and_timeout_error_fallbacks) ... ok
+test_chunks_partitioning (test_jev_reranker.TestJevRerankerHelpers.test_chunks_partitioning) ... ok
+test_max_chars_per_doc_and_doc_state (test_jev_reranker.TestJevRerankerHelpers.test_max_chars_per_doc_and_doc_state) ... ok
+test_resolve_api_key_env_and_auth_file_fallback (test_jev_reranker.TestJevRerankerHelpers.test_resolve_api_key_env_and_auth_file_fallback) ... ok
+test_compare_rerankers_eval_trace_and_error_fallbacks (test_retriever_math.TestRetrieverAsyncBehavior.test_compare_rerankers_eval_trace_and_error_fallbacks) ... BGE rerank failed, falling back to fusion scores: TimeoutError: rerank timeout
+ok
+test_eval_trace_full_union_pool_and_truncation_boundary (test_retriever_math.TestRetrieverAsyncBehavior.test_eval_trace_full_union_pool_and_truncation_boundary) ... ok
+test_fetch_fts_results_closes_connection_on_error_and_parses_rows (test_retriever_math.TestRetrieverAsyncBehavior.test_fetch_fts_results_closes_connection_on_error_and_parses_rows) ... FTS search failed for query='bad & query': RuntimeError: FTS query failed
+FTS search failed for query='bad': ValueError: syntax
+ok
+test_fixed_intent_weights_all_seven_intents (test_retriever_math.TestRetrieverAsyncBehavior.test_fixed_intent_weights_all_seven_intents) ... ok
+test_distance_to_similarity (test_retriever_math.TestRetrieverMathHelpers.test_distance_to_similarity) ... ok
+test_doc_identity_variants (test_retriever_math.TestRetrieverMathHelpers.test_doc_identity_variants) ... ok
+test_kendall_tau (test_retriever_math.TestRetrieverMathHelpers.test_kendall_tau) ... ok
+test_min_max_norm (test_retriever_math.TestRetrieverMathHelpers.test_min_max_norm) ... ok
+test_overlap_at_k (test_retriever_math.TestRetrieverMathHelpers.test_overlap_at_k) ... ok
+test_default_plan (test_rewriter.TestQueryRewriter.test_default_plan) ... ok
+test_normalize_plan_does_not_duplicate_raw_query (test_rewriter.TestQueryRewriter.test_normalize_plan_does_not_duplicate_raw_query) ... ok
+test_normalize_plan_invalid_json_or_non_dict_returns_default (test_rewriter.TestQueryRewriter.test_normalize_plan_invalid_json_or_non_dict_returns_default) ... Failed to parse rewriter LLM output, returning default plan. error=Expecting value: line 1 column 1 (char 0) output='not json at all'
+Failed to parse rewriter LLM output, returning default plan. error=Expected JSON object, got list output='[1, 2, 3]'
+Failed to parse extracted JSON from rewriter output, returning default plan. err1=Expecting property name enclosed in double quotes: line 1 column 2 (char 1) err2=Expecting property name enclosed in double quotes: line 1 column 2 (char 1) output='{broken json}'
+ok
+test_normalize_plan_prepends_raw_query_and_respects_limit (test_rewriter.TestQueryRewriter.test_normalize_plan_prepends_raw_query_and_respects_limit) ... ok
+test_normalize_plan_regex_json_fence_fallback (test_rewriter.TestQueryRewriter.test_normalize_plan_regex_json_fence_fallback) ... ok
+test_rewrite_with_trace_chain_exception_fallback (test_rewriter.TestQueryRewriterAsync.test_rewrite_with_trace_chain_exception_fallback) ... Query rewriting failed due to network/API error: API quota exceeded. Returning default plan.
+ok
+test_rewrite_with_trace_no_chain_fallback (test_rewriter.TestQueryRewriterAsync.test_rewrite_with_trace_no_chain_fallback) ... ok
+test_rewrite_with_trace_success_and_tokens (test_rewriter.TestQueryRewriterAsync.test_rewrite_with_trace_success_and_tokens) ... ok
+test_request_include_eval_trace_defaults_false_and_validation (test_schemas.TestSchemas.test_request_include_eval_trace_defaults_false_and_validation) ... ok
+test_response_eval_trace_defaults_none_and_roundtrips (test_schemas.TestSchemas.test_response_eval_trace_defaults_none_and_roundtrips) ... ok
+test_retrieved_chunk_additive_defaults_backwards_compat (test_schemas.TestSchemas.test_retrieved_chunk_additive_defaults_backwards_compat) ... ok
+test_retrieved_chunk_additive_fields_populated (test_schemas.TestSchemas.test_retrieved_chunk_additive_fields_populated) ... ok
+
+----------------------------------------------------------------------
+Ran 51 tests in 0.056s
+
+OK

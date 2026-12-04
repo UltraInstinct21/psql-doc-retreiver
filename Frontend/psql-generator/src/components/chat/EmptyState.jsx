@@ -26,12 +26,12 @@ export function EmptyState({ className, onSuggestionSelect, hints = defaultHints
         <div className="absolute -inset-2 rounded-full bg-mint-keyhole/5 blur-xl" />
       </div>
 
-      {/* Headline — "First Word Mint" rule */}
+      {/* Headline: "First Word Mint" rule */}
       <div className="w-full max-w-lg space-y-3 text-center">
-        <h2 className="text-[28px] font-light leading-[1.2] tracking-[0.28px] text-cream-mist">
+        <h2 className="text-[28px] font-light leading-[1.2] tracking-[0.28px] text-slate-100">
           <span className="text-mint-keyhole">PostgreSQL</span> Query Assistant
         </h2>
-        <p className="mx-auto max-w-[55ch] text-[15px] leading-[1.6] text-stone">
+        <p className="mx-auto max-w-[55ch] text-[15px] leading-[1.6] text-slate-400">
           Describe the query you need in natural language. The assistant rewrites your intent
           into retrieval-optimized queries, grounds the response in PostgreSQL documentation,
           and generates production-ready SQL.
@@ -45,7 +45,7 @@ export function EmptyState({ className, onSuggestionSelect, hints = defaultHints
             <button
               key={hint}
               onClick={() => onSuggestionSelect?.(hint)}
-              className="whitespace-nowrap rounded-pill border border-warm-sand/15 bg-deep-plum/50 px-4 py-2 text-[13px] font-medium text-stone transition-all hover:border-mint-keyhole/30 hover:text-cream-mist hover:bg-deep-plum active:scale-[0.97]"
+              className="whitespace-nowrap rounded-pill border border-slate-500/15 bg-slate-900/50 px-4 py-2 text-[13px] font-medium text-slate-400 transition-all hover:border-mint-keyhole/30 hover:text-slate-100 hover:bg-slate-900 active:scale-[0.97]"
             >
               {hint}
             </button>
@@ -54,7 +54,7 @@ export function EmptyState({ className, onSuggestionSelect, hints = defaultHints
       </div>
 
       {/* Subdued hint */}
-      <p className="text-[11px] tracking-[0.06em] uppercase text-stone/50">
+      <p className="text-[11px] tracking-[0.06em] uppercase text-slate-400/50">
         Ask anything about PostgreSQL
       </p>
     </div>

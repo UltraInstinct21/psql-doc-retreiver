@@ -31,11 +31,20 @@ class Settings:
             "http://localhost:5173",
         )
     )
+    reranker_model: str = os.getenv("RERANKER_MODEL", "BAAI/bge-reranker-base")
     reranker_device: str = os.getenv("RERANKER_DEVICE", "cpu")
+    reranker_timeout_s: float = float(os.getenv("RERANKER_TIMEOUT_S", "30.0"))
+    # Jev via opencode zen provider (TypeSafe SystemOne shape)
+    jev_endpoint: str = os.getenv("JEV_ENDPOINT", "https://opencode.ai/zen/v1/systemone")
+    jev_model: str = os.getenv("JEV_MODEL", "jev-1.13-free")
+    jev_api_key: str | None = os.getenv("JEV_API_KEY") or os.getenv("OPENCODE_API_KEY")
+    jev_timeout_s: float = float(os.getenv("JEV_TIMEOUT_S", "30.0"))
+    jev_max_docs_per_call: int = int(os.getenv("JEV_MAX_DOCS_PER_CALL", "30"))
     embedding_device: str = os.getenv("EMBEDDING_DEVICE", "cuda")
     top_k: int = int(os.getenv("TOP_K", "5"))
     retrieval_k: int = int(os.getenv("RETRIEVAL_K", "20"))
-    query_rewrite_limit: int = int(os.getenv("QUERY_REWRITE_LIMIT", "3"))
+    query_rewrite_limit: int = int(os.getenv("QUERY_REWRITE_LIMIT", "4"))
+    max_context_chars_per_chunk: int = int(os.getenv("MAX_CONTEXT_CHARS_PER_CHUNK", "4000"))
 
     @property
     def connection_string(self) -> str:

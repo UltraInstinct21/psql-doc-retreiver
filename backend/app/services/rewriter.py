@@ -1,8 +1,10 @@
 from __future__ import annotations
 
-import asyncio
+from dataclasses import dataclass
 import json
 import logging
+import re
+import time
 
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
@@ -12,9 +14,20 @@ from backend.app.core.config import settings
 from backend.app.schemas.chat import QueryRewritePlan
 
 
+@dataclass
+class RewriteTraceResult:
+    plan: QueryRewritePlan
+    raw_output: str | None = None
+    latency_ms: float = 0.0
+    fallback: bool = False
+    in_tokens: int = 0
+    out_tokens: int = 0
+
+
 class QueryRewriter:
     def __init__(self) -> None:
         self._chain = None
+        self._parser = StrOutputParser()
         self._logger = logging.getLogger(__name__)
         if settings.gemini_api_key:
             prompt = ChatPromptTemplate.from_messages([
@@ -60,7 +73,7 @@ Rewrite rules:
                 temperature=0.2,
                 google_api_key=settings.gemini_api_key,
             )
-            self._chain = prompt | llm | StrOutputParser()
+            self._chain = prompt | llm
 
     def _default_plan(self, query: str) -> QueryRewritePlan:
         return QueryRewritePlan(
@@ -70,17 +83,19 @@ Rewrite rules:
             rerank_query=query,
         )
 
-    def _normalize_plan(self, raw: str, query: str) -> QueryRewritePlan:
+    def _normalize_plan_with_trace(self, raw: str, query: str) -> tuple[QueryRewritePlan, bool]:
         try:
             data = json.loads(raw)
+            if not isinstance(data, dict):
+                raise ValueError(f"Expected JSON object, got {type(data).__name__}")
         except Exception as err:
             # Attempt to extract a JSON object from the raw text as a fallback
-            import re
-
             m = re.search(r"\{.*\}", raw, re.S)
             if m:
                 try:
                     data = json.loads(m.group(0))
+                    if not isinstance(data, dict):
+                        raise ValueError(f"Expected JSON object, got {type(data).__name__}")
                 except Exception as err2:
                     self._logger.warning(
                         "Failed to parse extracted JSON from rewriter output, returning default plan. err1=%s err2=%s output=%r",
@@ -88,10 +103,10 @@ Rewrite rules:
                         err2,
                         raw,
                     )
-                    return self._default_plan(query)
+                    return self._default_plan(query), True
             else:
                 self._logger.warning("Failed to parse rewriter LLM output, returning default plan. error=%s output=%r", err, raw)
-                return self._default_plan(query)
+                return self._default_plan(query), True
 
         search_queries = data.get("search_queries") or [data.get("rewritten_query", query)]
         if isinstance(search_queries, str):
@@ -105,7 +120,7 @@ Rewrite rules:
         if not isinstance(entities, dict):
             entities = {}
 
-        return QueryRewritePlan(
+        plan = QueryRewritePlan(
             intent=str(data.get("intent", "conceptual")),
             rewritten_query=str(data.get("rewritten_query", query)).strip(),
             search_queries=search_queries,
@@ -119,15 +134,49 @@ Rewrite rules:
             },
             difficulty=str(data.get("difficulty", "intermediate")),
         )
+        return plan, False
+
+    def _normalize_plan(self, raw: str, query: str) -> QueryRewritePlan:
+        plan, _ = self._normalize_plan_with_trace(raw, query)
+        return plan
+
+    async def rewrite_with_trace(self, query: str, history: str = "") -> RewriteTraceResult:
+        if not self._chain:
+            return RewriteTraceResult(
+                plan=self._default_plan(query),
+                raw_output=None,
+                latency_ms=0.0,
+                fallback=True,
+            )
+
+        started = time.perf_counter()
+        try:
+            result = await self._chain.ainvoke({"query": query, "history": history})
+            latency_ms = (time.perf_counter() - started) * 1000.0
+            raw = self._parser.invoke(result)
+            usage = getattr(result, "usage_metadata", None) or {}
+            in_tokens = int(usage.get("input_tokens") or 0)
+            out_tokens = int(usage.get("output_tokens") or 0)
+            self._logger.debug("Rewriter raw output: %s", raw)
+            plan, fallback = self._normalize_plan_with_trace(raw, query)
+            return RewriteTraceResult(
+                plan=plan,
+                raw_output=raw,
+                latency_ms=latency_ms,
+                fallback=fallback,
+                in_tokens=in_tokens,
+                out_tokens=out_tokens,
+            )
+        except Exception as err:
+            latency_ms = (time.perf_counter() - started) * 1000.0
+            self._logger.warning("Query rewriting failed due to network/API error: %s. Returning default plan.", err)
+            return RewriteTraceResult(
+                plan=self._default_plan(query),
+                raw_output=None,
+                latency_ms=latency_ms,
+                fallback=True,
+            )
 
     async def rewrite(self, query: str, history: str = "") -> QueryRewritePlan:
-        if not self._chain:
-            return self._default_plan(query)
-
-        try:
-            raw = await asyncio.to_thread(self._chain.invoke, {"query": query, "history": history})
-            self._logger.debug("Rewriter raw output: %s", raw)
-            return self._normalize_plan(raw, query)
-        except Exception as err:
-            self._logger.warning("Query rewriting failed due to network/API error: %s. Returning default plan.", err)
-            return self._default_plan(query)
+        result = await self.rewrite_with_trace(query, history=history)
+        return result.plan

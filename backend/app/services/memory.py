@@ -36,6 +36,7 @@ class SessionMemory:
         conn, history = await self._connect(session_id)
         try:
             messages = await history.aget_messages()
+            await conn.commit()
         finally:
             await self._release(conn)
 
@@ -59,6 +60,7 @@ class SessionMemory:
                 HumanMessage(content=user_query),
                 AIMessage(content=assistant_answer),
             ])
+            await conn.commit()
         finally:
             await self._release(conn)
 
@@ -67,6 +69,7 @@ class SessionMemory:
         conn, history = await self._connect(session_id)
         try:
             await history.aclear()
+            await conn.commit()
         finally:
             await self._release(conn)
 
@@ -76,6 +79,7 @@ class SessionMemory:
         conn = await pool.getconn()
         try:
             await PostgresChatMessageHistory.acreate_tables(conn, CHAT_HISTORY_TABLE)
+            await conn.commit()
             logger.info("Ensured chat_history table exists.")
         finally:
             await pool.putconn(conn)

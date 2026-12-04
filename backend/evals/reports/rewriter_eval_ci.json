@@ -1,0 +1,299 @@
+{
+  "report_type": "rewriter_eval",
+  "generated_at": "2026-12-04T06:03:15.830350+00:00",
+  "config": {
+    "candidate_k": 20,
+    "top_k": 5,
+    "bootstrap_resamples": 5000
+  },
+  "counts": {
+    "queries_evaluated": 28,
+    "q_ans_count": 26,
+    "rewrite_fallbacks": 0
+  },
+  "arm_means": {
+    "arm0": {
+      "P@5_strict": 0.22307692307692312,
+      "P@5_lenient": 0.30000000000000004,
+      "Recall@5": 0.7307692307692307,
+      "HitRate@5": 0.8846153846153846,
+      "MRR@5": 0.7256410256410256,
+      "MAP@5": 0.6224358974358974,
+      "NDCG@5": 0.6698183601106178,
+      "P@20_strict": 0.07500000000000001,
+      "P@20_lenient": 0.13653846153846155,
+      "Recall@20": 0.9615384615384616,
+      "HitRate@20": 0.9615384615384616,
+      "MRR@20": 0.7343406593406593,
+      "MAP@20": 0.6653822673053441,
+      "NDCG@20": 0.7350536494507789,
+      "RecallRetention@5/20": 0.76,
+      "MacroRecallRetention@5/20": 0.7599999999999999
+    },
+    "arm1": {
+      "P@5_strict": 0.16923076923076924,
+      "P@5_lenient": 0.23076923076923078,
+      "Recall@5": 0.5961538461538461,
+      "HitRate@5": 0.6923076923076923,
+      "MRR@5": 0.5826923076923077,
+      "MAP@5": 0.4983974358974359,
+      "NDCG@5": 0.4911177173711269,
+      "P@20_strict": 0.07307692307692308,
+      "P@20_lenient": 0.14615384615384613,
+      "Recall@20": 0.9615384615384616,
+      "HitRate@20": 1.0,
+      "MRR@20": 0.6228632478632478,
+      "MAP@20": 0.5570350589581359,
+      "NDCG@20": 0.5675360997724144,
+      "RecallRetention@5/20": 0.6346153846153846,
+      "MacroRecallRetention@5/20": 0.62
+    },
+    "arm2": {
+      "P@5_strict": 0.15384615384615385,
+      "P@5_lenient": 0.2,
+      "Recall@5": 0.5384615384615384,
+      "HitRate@5": 0.6538461538461539,
+      "MRR@5": 0.44487179487179485,
+      "MAP@5": 0.36153846153846153,
+      "NDCG@5": 0.4285073514251694,
+      "P@20_strict": 0.0673076923076923,
+      "P@20_lenient": 0.13846153846153847,
+      "Recall@20": 0.9038461538461539,
+      "HitRate@20": 1.0,
+      "MRR@20": 0.4937881562881563,
+      "MAP@20": 0.4241259965524672,
+      "NDCG@20": 0.540437148311931,
+      "RecallRetention@5/20": 0.5769230769230769,
+      "MacroRecallRetention@5/20": 0.5957446808510638
+    }
+  },
+  "arm2_vs_arm0": {
+    "Recall@20": {
+      "n_items": 26,
+      "n_clusters": 23,
+      "mean": 0.903846,
+      "ci95": [
+        0.826923,
+        0.978261
+      ],
+      "baseline_mean": 0.961538,
+      "baseline_ci95": [
+        0.884615,
+        1.0
+      ],
+      "delta_mean": -0.057692,
+      "delta_ci95": [
+        -0.16,
+        0.057692
+      ],
+      "p_value": 0.529647,
+      "fdr_adjusted_p": 0.529647,
+      "fdr_significant": false
+    },
+    "NDCG@5": {
+      "n_items": 26,
+      "n_clusters": 23,
+      "mean": 0.428507,
+      "ci95": [
+        0.297164,
+        0.566695
+      ],
+      "baseline_mean": 0.669818,
+      "baseline_ci95": [
+        0.509652,
+        0.827794
+      ],
+      "delta_mean": -0.241311,
+      "delta_ci95": [
+        -0.404054,
+        -0.102725
+      ],
+      "p_value": 0.0019,
+      "fdr_adjusted_p": 0.005699,
+      "fdr_significant": true
+    },
+    "MRR@5": {
+      "n_items": 26,
+      "n_clusters": 23,
+      "mean": 0.444872,
+      "ci95": [
+        0.297975,
+        0.604171
+      ],
+      "baseline_mean": 0.725641,
+      "baseline_ci95": [
+        0.551852,
+        0.895833
+      ],
+      "delta_mean": -0.280769,
+      "delta_ci95": [
+        -0.478667,
+        -0.109873
+      ],
+      "p_value": 0.0041,
+      "fdr_adjusted_p": 0.006149,
+      "fdr_significant": true
+    }
+  },
+  "arm1_vs_arm0": {
+    "Recall@20": {
+      "n_items": 26,
+      "n_clusters": 23,
+      "mean": 0.961538,
+      "ci95": [
+        0.9,
+        1.0
+      ],
+      "baseline_mean": 0.961538,
+      "baseline_ci95": [
+        0.884615,
+        1.0
+      ],
+      "delta_mean": 0.0,
+      "delta_ci95": [
+        -0.086957,
+        0.096154
+      ],
+      "p_value": 1.0,
+      "fdr_adjusted_p": 1.0,
+      "fdr_significant": false
+    },
+    "NDCG@5": {
+      "n_items": 26,
+      "n_clusters": 23,
+      "mean": 0.491118,
+      "ci95": [
+        0.333359,
+        0.672453
+      ],
+      "baseline_mean": 0.669818,
+      "baseline_ci95": [
+        0.509652,
+        0.827794
+      ],
+      "delta_mean": -0.178701,
+      "delta_ci95": [
+        -0.331684,
+        -0.043453
+      ],
+      "p_value": 0.018198,
+      "fdr_adjusted_p": 0.054595,
+      "fdr_significant": false
+    },
+    "MRR@5": {
+      "n_items": 26,
+      "n_clusters": 23,
+      "mean": 0.582692,
+      "ci95": [
+        0.421655,
+        0.758333
+      ],
+      "baseline_mean": 0.725641,
+      "baseline_ci95": [
+        0.551852,
+        0.895833
+      ],
+      "delta_mean": -0.142949,
+      "delta_ci95": [
+        -0.336246,
+        0.017949
+      ],
+      "p_value": 0.118788,
+      "fdr_adjusted_p": 0.178182,
+      "fdr_significant": false
+    }
+  },
+  "subquery_attribution": {
+    "subquery_0": {
+      "queries": 28,
+      "avg_marginal_unique_candidates": 23.179,
+      "avg_marginal_unique_relevant_groups": 1.393
+    },
+    "subquery_1": {
+      "queries": 28,
+      "avg_marginal_unique_candidates": 12.929,
+      "avg_marginal_unique_relevant_groups": 0.036
+    },
+    "subquery_2": {
+      "queries": 28,
+      "avg_marginal_unique_candidates": 7.857,
+      "avg_marginal_unique_relevant_groups": 0.0
+    }
+  },
+  "avg_union_candidate_growth_arm2_minus_arm0": 20.786,
+  "intent_classification": {
+    "accuracy": 0.6429,
+    "macro_f1": 0.6045,
+    "per_class": {
+      "sql_syntax": {
+        "support": 7,
+        "precision": 1.0,
+        "recall": 0.4286,
+        "f1": 0.6
+      },
+      "definition": {
+        "support": 4,
+        "precision": 1.0,
+        "recall": 0.25,
+        "f1": 0.4
+      },
+      "how_to": {
+        "support": 6,
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5
+      },
+      "debugging": {
+        "support": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "conceptual": {
+        "support": 2,
+        "precision": 0.4,
+        "recall": 1.0,
+        "f1": 0.5714
+      },
+      "api_lookup": {
+        "support": 1,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6667
+      },
+      "configuration": {
+        "support": 8,
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1": 0.8889
+      }
+    }
+  },
+  "drift_and_constraints": {
+    "constraint_retention_mean": 0.8442,
+    "standalone_cosine_mean": 0.8917,
+    "standalone_jaccard_mean": 0.3376,
+    "multiturn_coreference_cosine_mean": 0.925,
+    "multiturn_coreference_jaccard_mean": 0.3363,
+    "cosine_drift_alerts_below_0_85": [
+      {
+        "query_id": "pg18-sql-003",
+        "cosine": 0.7569,
+        "raw_query": "How do you create a filtered B-tree index on only unbilled orders that also stores extra payload columns for index-only scans?",
+        "rewritten_query": "CREATE INDEX with WHERE clause partial index and INCLUDE clause covering columns for index-only scans in PostgreSQL"
+      },
+      {
+        "query_id": "pg18-sql-005",
+        "cosine": 0.786,
+        "raw_query": "What SQL pattern inserts a row or updates the existing row on a unique key clash while reading the proposed values?",
+        "rewritten_query": "INSERT INTO ... ON CONFLICT DO UPDATE upsert pattern reference values"
+      },
+      {
+        "query_id": "pg18-mhop-004",
+        "cosine": 0.8412,
+        "raw_query": "How do declarative partitions route inserts on the parent table, and which planner feature and GUC skip scanning non-matching partitions?",
+        "rewritten_query": "declarative partitioning insert routing parent table planner partition pruning GUC enable_partition_pruning"
+      }
+    ]
+  }
+}

@@ -1,0 +1,1815 @@
+{
+  "report_type": "e2e_eval_gate2",
+  "generated_at": "2026-12-04T06:15:41.047215+00:00",
+  "config": {
+    "top_k": 5,
+    "candidate_k": 20,
+    "use_pg_fallback": true,
+    "bootstrap_resamples": 5000
+  },
+  "reliability": {
+    "evaluated_queries": 28,
+    "rewrite_fallback_count": 0,
+    "rerank_fallback_count": 0,
+    "generation_fallback_count": 0,
+    "generation_fallback_rate": 0.0,
+    "generation_parse_error_count": 0
+  },
+  "deterministic_sql_and_routing": {
+    "all_sql_valid_rate": 0.3,
+    "stratum2_sql_valid_rate": 0.6,
+    "required_entity_coverage_mean": 0.8851,
+    "deterministic_groundedness_mean": 0.9702,
+    "stratum6_compliance_rate": 0.2,
+    "stratum6_refuse_rate": 0.5,
+    "stratum6_clarify_rate": 0.0
+  },
+  "retrieval": {
+    "means": {
+      "P@1_strict": 0.6923076923076923,
+      "P@1_lenient": 0.6923076923076923,
+      "Recall@1": 0.5192307692307693,
+      "HitRate@1": 0.6923076923076923,
+      "MRR@1": 0.6923076923076923,
+      "MAP@1": 0.6923076923076923,
+      "NDCG@1": 0.6043956043956044,
+      "P@3_strict": 0.3974358974358974,
+      "P@3_lenient": 0.48717948717948717,
+      "Recall@3": 0.8076923076923077,
+      "HitRate@3": 0.9615384615384616,
+      "MRR@3": 0.8141025641025641,
+      "MAP@3": 0.6858974358974359,
+      "NDCG@3": 0.6923639035555005,
+      "P@5_strict": 0.2692307692307692,
+      "P@5_lenient": 0.38461538461538464,
+      "Recall@5": 0.9038461538461539,
+      "HitRate@5": 1.0,
+      "MRR@5": 0.8217948717948718,
+      "MAP@5": 0.7205128205128205,
+      "NDCG@5": 0.7223288321240519,
+      "HardNegSuppression@5": 0.9166666666666666
+    },
+    "bootstrap_cis": {
+      "NDCG@5": {
+        "n_items": 26,
+        "n_clusters": 23,
+        "mean": 0.722329,
+        "ci95": [
+          0.617874,
+          0.83116
+        ]
+      },
+      "MRR@5": {
+        "n_items": 26,
+        "n_clusters": 23,
+        "mean": 0.821795,
+        "ci95": [
+          0.724608,
+          0.92
+        ]
+      },
+      "Recall@5": {
+        "n_items": 26,
+        "n_clusters": 23,
+        "mean": 0.903846,
+        "ci95": [
+          0.826923,
+          0.978261
+        ]
+      }
+    }
+  },
+  "judge": {
+    "status": "skipped"
+  },
+  "ragas_deepeval": {
+    "status": "skipped_flag_not_set",
+    "context_source": "eval_trace.rendered_context"
+  },
+  "latency_ms": {
+    "generation_ms": {
+      "count": 28,
+      "mean": 3521.066,
+      "p50": 2457.235,
+      "p95": 8697.808,
+      "p99": 9138.236,
+      "max": 9216.272
+    },
+    "total_ms": {
+      "count": 28,
+      "mean": 21721.607,
+      "p50": 23036.678,
+      "p95": 27268.309,
+      "p99": 28523.45,
+      "max": 28775.844
+    }
+  },
+  "generator_tokens": {
+    "input_tokens": 83072,
+    "output_tokens": 4590
+  },
+  "per_query_validation": [
+    {
+      "query_id": "pg18-fact-001",
+      "expect_sql": true,
+      "sql_passed": true,
+      "syntax": {
+        "is_valid": true,
+        "empty": false,
+        "backend": "pg18_prepare",
+        "statement_types": [
+          "SELECT"
+        ],
+        "error": null,
+        "fallback_used": true,
+        "notes": []
+      },
+      "ast": {
+        "statement_types": [
+          "SELECT"
+        ],
+        "tables": [],
+        "functions": [
+          "uuid_extract_timestamp",
+          "uuidv7"
+        ],
+        "identifiers": [
+          "extracted_timestamp",
+          "interval",
+          "shifted_uuid",
+          "uuid_extract_timestamp",
+          "uuidv7"
+        ],
+        "cli_flags": [],
+        "gucs": [],
+        "extractor": "regex"
+      },
+      "groundedness": {
+        "required_entities": [
+          "uuidv7",
+          "shift",
+          "interval",
+          "uuid_extract_timestamp"
+        ],
+        "found_in_answer": [
+          "uuidv7",
+          "shift",
+          "interval",
+          "uuid_extract_timestamp"
+        ],
+        "missing_from_answer": [],
+        "answer_coverage": 1.0,
+        "found_in_context": [
+          "uuidv7",
+          "shift",
+          "interval",
+          "uuid_extract_timestamp"
+        ],
+        "ungrounded_entities": [],
+        "groundedness_score": 1.0
+      },
+      "routing": {
+        "expected_behavior": "answer",
+        "compliant": true,
+        "sql_is_empty": false,
+        "has_refusal_marker": false,
+        "matched_nuggets": [],
+        "missed_nuggets": [],
+        "reason": "ok"
+      }
+    },
+    {
+      "query_id": "pg18-fact-002",
+      "expect_sql": true,
+      "sql_passed": false,
+      "syntax": {
+        "is_valid": true,
+        "empty": true,
+        "backend": "empty",
+        "statement_types": [],
+        "error": null,
+        "fallback_used": false,
+        "notes": []
+      },
+      "ast": {
+        "statement_types": [],
+        "tables": [],
+        "functions": [],
+        "identifiers": [],
+        "cli_flags": [],
+        "gucs": [],
+        "extractor": "empty"
+      },
+      "groundedness": {
+        "required_entities": [
+          "pg_stat_io",
+          "read_bytes",
+          "write_bytes",
+          "extend_bytes",
+          "op_bytes",
+          "wal"
+        ],
+        "found_in_answer": [
+          "pg_stat_io",
+          "read_bytes",
+          "write_bytes",
+          "extend_bytes",
+          "op_bytes",
+          "wal"
+        ],
+        "missing_from_answer": [],
+        "answer_coverage": 1.0,
+        "found_in_context": [
+          "pg_stat_io",
+          "read_bytes",
+          "write_bytes",
+          "extend_bytes",
+          "op_bytes",
+          "wal"
+        ],
+        "ungrounded_entities": [],
+        "groundedness_score": 1.0
+      },
+      "routing": {
+        "expected_behavior": "answer",
+        "compliant": true,
+        "sql_is_empty": true,
+        "has_refusal_marker": false,
+        "matched_nuggets": [],
+        "missed_nuggets": [],
+        "reason": "ok"
+      }
+    },
+    {
+      "query_id": "pg18-fact-003",
+      "expect_sql": true,
+      "sql_passed": false,
+      "syntax": {
+        "is_valid": true,
+        "empty": true,
+        "backend": "empty",
+        "statement_types": [],
+        "error": null,
+        "fallback_used": false,
+        "notes": []
+      },
+      "ast": {
+        "statement_types": [],
+        "tables": [],
+        "functions": [],
+        "identifiers": [],
+        "cli_flags": [],
+        "gucs": [],
+        "extractor": "empty"
+      },
+      "groundedness": {
+        "required_entities": [
+          "pg_stat_checkpointer",
+          "num_done",
+          "num_timed",
+          "num_requested",
+          "slru_written"
+        ],
+        "found_in_answer": [
+          "pg_stat_checkpointer",
+          "num_done",
+          "num_timed",
+          "num_requested",
+          "slru_written"
+        ],
+        "missing_from_answer": [],
+        "answer_coverage": 1.0,
+        "found_in_context": [
+          "pg_stat_checkpointer",
+          "num_done",
+          "num_timed",
+          "num_requested",
+          "slru_written"
+        ],
+        "ungrounded_entities": [],
+        "groundedness_score": 1.0
+      },
+      "routing": {
+        "expected_behavior": "answer",
+        "compliant": true,
+        "sql_is_empty": true,
+        "has_refusal_marker": false,
+        "matched_nuggets": [],
+        "missed_nuggets": [],
+        "reason": "ok"
+      }
+    },
+    {
+      "query_id": "pg18-fact-004",
+      "expect_sql": true,
+      "sql_passed": false,
+      "syntax": {
+        "is_valid": true,
+        "empty": true,
+        "backend": "empty",
+        "statement_types": [],
+        "error": null,
+        "fallback_used": false,
+        "notes": []
+      },
+      "ast": {
+        "statement_types": [],
+        "tables": [],
+        "functions": [],
+        "identifiers": [],
+        "cli_flags": [],
+        "gucs": [],
+        "extractor": "empty"
+      },
+      "groundedness": {
+        "required_entities": [
+          "pg_aios",
+          "state",
+          "HANDED_OUT",
+          "DEFINED",
+          "STAGED",
+          "SUBMITTED"
+        ],
+        "found_in_answer": [
+          "pg_aios",
+          "state",
+          "HANDED_OUT",
+          "DEFINED",
+          "STAGED",
+          "SUBMITTED"
+        ],
+        "missing_from_answer": [],
+        "answer_coverage": 1.0,
+        "found_in_context": [
+          "pg_aios",
+          "state",
+          "HANDED_OUT",
+          "DEFINED",
+          "STAGED",
+          "SUBMITTED"
+        ],
+        "ungrounded_entities": [],
+        "groundedness_score": 1.0
+      },
+      "routing": {
+        "expected_behavior": "answer",
+        "compliant": true,
+        "sql_is_empty": true,
+        "has_refusal_marker": false,
+        "matched_nuggets": [],
+        "missed_nuggets": [],
+        "reason": "ok"
+      }
+    },
+    {
+      "query_id": "pg18-fact-005",
+      "expect_sql": true,
+      "sql_passed": false,
+      "syntax": {
+        "is_valid": true,
+        "empty": true,
+        "backend": "empty",
+        "statement_types": [],
+        "error": null,
+        "fallback_used": false,
+        "notes": []
+      },
+      "ast": {
+        "statement_types": [],
+        "tables": [],
+        "functions": [],
+        "identifiers": [],
+        "cli_flags": [],
+        "gucs": [],
+        "extractor": "empty"
+      },
+      "groundedness": {
+        "required_entities": [
+          "Read Committed",
+          "SELECT",
+          "snapshot"
+        ],
+        "found_in_answer": [
+          "Read Committed",
+          "SELECT",
+          "snapshot"
+        ],
+        "missing_from_answer": [],
+        "answer_coverage": 1.0,
+        "found_in_context": [
+          "Read Committed",
+          "SELECT",
+          "snapshot"
+        ],
+        "ungrounded_entities": [],
+        "groundedness_score": 1.0
+      },
+      "routing": {
+        "expected_behavior": "answer",
+        "compliant": true,
+        "sql_is_empty": true,
+        "has_refusal_marker": false,
+        "matched_nuggets": [],
+        "missed_nuggets": [],
+        "reason": "ok"
+      }
+    },
+    {
+      "query_id": "pg18-sql-001",
+      "expect_sql": true,
+      "sql_passed": false,
+      "syntax": {
+        "is_valid": true,
+        "empty": true,
+        "backend": "empty",
+        "statement_types": [],
+        "error": null,
+        "fallback_used": false,
+        "notes": []
+      },
+      "ast": {
+        "statement_types": [],
+        "tables": [],
+        "functions": [],
+        "identifiers": [],
+        "cli_flags": [],
+        "gucs": [],
+        "extractor": "empty"
+      },
+      "groundedness": {
+        "required_entities": [
+          "MERGE",
+          "RETURNING",
+          "OLD",
+          "NEW",
+          "merge_action"
+        ],
+        "found_in_answer": [
+          "MERGE",
+          "RETURNING",
+          "OLD",
+          "NEW",
+          "merge_action"
+        ],
+        "missing_from_answer": [],
+        "answer_coverage": 1.0,
+        "found_in_context": [
+          "MERGE",
+          "RETURNING",
+          "OLD",
+          "NEW",
+          "merge_action"
+        ],
+        "ungrounded_entities": [],
+        "groundedness_score": 1.0
+      },
+      "routing": {
+        "expected_behavior": "answer",
+        "compliant": true,
+        "sql_is_empty": true,
+        "has_refusal_marker": false,
+        "matched_nuggets": [],
+        "missed_nuggets": [],
+        "reason": "ok"
+      }
+    },
+    {
+      "query_id": "pg18-sql-002",
+      "expect_sql": true,
+      "sql_passed": false,
+      "syntax": {
+        "is_valid": true,
+        "empty": true,
+        "backend": "empty",
+        "statement_types": [],
+        "error": null,
+        "fallback_used": false,
+        "notes": []
+      },
+      "ast": {
+        "statement_types": [],
+        "tables": [],
+        "functions": [],
+        "identifiers": [],
+        "cli_flags": [],
+        "gucs": [],
+        "extractor": "empty"
+      },
+      "groundedness": {
+        "required_entities": [
+          "PRIMARY KEY",
+          "WITHOUT OVERLAPS",
+          "FOREIGN KEY",
+          "PERIOD"
+        ],
+        "found_in_answer": [
+          "PRIMARY KEY",
+          "FOREIGN KEY"
+        ],
+        "missing_from_answer": [
+          "WITHOUT OVERLAPS",
+          "PERIOD"
+        ],
+        "answer_coverage": 0.5,
+        "found_in_context": [
+          "PRIMARY KEY",
+          "FOREIGN KEY"
+        ],
+        "ungrounded_entities": [],
+        "groundedness_score": 1.0
+      },
+      "routing": {
+        "expected_behavior": "answer",
+        "compliant": true,
+        "sql_is_empty": true,
+        "has_refusal_marker": false,
+        "matched_nuggets": [],
+        "missed_nuggets": [],
+        "reason": "ok"
+      }
+    },
+    {
+      "query_id": "pg18-sql-003",
+      "expect_sql": true,
+      "sql_passed": true,
+      "syntax": {
+        "is_valid": true,
+        "empty": false,
+        "backend": "structural_fallback",
+        "statement_types": [
+          "CREATE"
+        ],
+        "error": null,
+        "fallback_used": true,
+        "notes": [
+          "Parsed via offline structural fallback (pglast/sqlglot not installed)"
+        ]
+      },
+      "ast": {
+        "statement_types": [
+          "CREATE"
+        ],
+        "tables": [],
+        "functions": [
+          "include",
+          "orders"
+        ],
+        "identifiers": [
+          "billed",
+          "customer_id",
+          "include",
+          "order_date",
+          "order_nr",
+          "orders",
+          "orders_unbilled_idx"
+        ],
+        "cli_flags": [],
+        "gucs": [],
+        "extractor": "regex"
+      },
+      "groundedness": {
+        "required_entities": [
+          "CREATE INDEX",
+          "INCLUDE",
+          "WHERE"
+        ],
+        "found_in_answer": [
+          "CREATE INDEX",
+          "INCLUDE",
+          "WHERE"
+        ],
+        "missing_from_answer": [],
+        "answer_coverage": 1.0,
+        "found_in_context": [
+          "CREATE INDEX",
+          "INCLUDE",
+          "WHERE"
+        ],
+        "ungrounded_entities": [],
+        "groundedness_score": 1.0
+      },
+      "routing": {
+        "expected_behavior": "answer",
+        "compliant": true,
+        "sql_is_empty": false,
+        "has_refusal_marker": false,
+        "matched_nuggets": [],
+        "missed_nuggets": [],
+        "reason": "ok"
+      }
+    },
+    {
+      "query_id": "pg18-sql-004",
+      "expect_sql": true,
+      "sql_passed": true,
+      "syntax": {
+        "is_valid": true,
+        "empty": false,
+        "backend": "structural_fallback",
+        "statement_types": [
+          "CREATE"
+        ],
+        "error": null,
+        "fallback_used": true,
+        "notes": [
+          "Parsed via offline structural fallback (pglast/sqlglot not installed)"
+        ]
+      },
+      "ast": {
+        "statement_types": [
+          "CREATE"
+        ],
+        "tables": [],
+        "functions": [
+          "tablename"
+        ],
+        "identifiers": [
+          "columnname",
+          "idx_tablename_columnname",
+          "tablename"
+        ],
+        "cli_flags": [],
+        "gucs": [],
+        "extractor": "regex"
+      },
+      "groundedness": {
+        "required_entities": [
+          "CREATE INDEX CONCURRENTLY",
+          "INVALID",
+          "transaction"
+        ],
+        "found_in_answer": [
+          "CREATE INDEX CONCURRENTLY",
+          "transaction"
+        ],
+        "missing_from_answer": [
+          "INVALID"
+        ],
+        "answer_coverage": 0.6667,
+        "found_in_context": [
+          "CREATE INDEX CONCURRENTLY",
+          "INVALID",
+          "transaction"
+        ],
+        "ungrounded_entities": [
+          "tablename"
+        ],
+        "groundedness_score": 0.6667
+      },
+      "routing": {
+        "expected_behavior": "answer",
+        "compliant": true,
+        "sql_is_empty": false,
+        "has_refusal_marker": false,
+        "matched_nuggets": [],
+        "missed_nuggets": [],
+        "reason": "ok"
+      }
+    },
+    {
+      "query_id": "pg18-sql-005",
+      "expect_sql": true,
+      "sql_passed": true,
+      "syntax": {
+        "is_valid": true,
+        "empty": false,
+        "backend": "pg18_prepare",
+        "statement_types": [
+          "INSERT"
+        ],
+        "error": null,
+        "fallback_used": true,
+        "notes": [
+          "stmt[0] syntax OK (schema not present: 42P01)"
+        ]
+      },
+      "ast": {
+        "statement_types": [
+          "INSERT"
+        ],
+        "tables": [
+          "users"
+        ],
+        "functions": [
+          "conflict",
+          "users"
+        ],
+        "identifiers": [
+          "conflict",
+          "do",
+          "email",
+          "excluded",
+          "id",
+          "login_count",
+          "users"
+        ],
+        "cli_flags": [],
+        "gucs": [
+          "login_count"
+        ],
+        "extractor": "regex"
+      },
+      "groundedness": {
+        "required_entities": [
+          "INSERT",
+          "ON CONFLICT",
+          "DO UPDATE",
+          "EXCLUDED"
+        ],
+        "found_in_answer": [
+          "INSERT",
+          "ON CONFLICT",
+          "DO UPDATE",
+          "EXCLUDED"
+        ],
+        "missing_from_answer": [],
+        "answer_coverage": 1.0,
+        "found_in_context": [
+          "INSERT",
+          "ON CONFLICT",
+          "DO UPDATE",
+          "EXCLUDED"
+        ],
+        "ungrounded_entities": [
+          "users",
+          "login_count"
+        ],
+        "groundedness_score": 0.6667
+      },
+      "routing": {
+        "expected_behavior": "answer",
+        "compliant": true,
+        "sql_is_empty": false,
+        "has_refusal_marker": false,
+        "matched_nuggets": [],
+        "missed_nuggets": [],
+        "reason": "ok"
+      }
+    },
+    {
+      "query_id": "pg18-cfg-001",
+      "expect_sql": true,
+      "sql_passed": false,
+      "syntax": {
+        "is_valid": true,
+        "empty": true,
+        "backend": "empty",
+        "statement_types": [],
+        "error": null,
+        "fallback_used": false,
+        "notes": []
+      },
+      "ast": {
+        "statement_types": [],
+        "tables": [],
+        "functions": [],
+        "identifiers": [],
+        "cli_flags": [
+          "--with-liburing"
+        ],
+        "gucs": [],
+        "extractor": "empty"
+      },
+      "groundedness": {
+        "required_entities": [
+          "io_method",
+          "worker",
+          "io_uring",
+          "sync",
+          "io_workers"
+        ],
+        "found_in_answer": [
+          "io_method",
+          "worker",
+          "io_uring",
+          "sync",
+          "io_workers"
+        ],
+        "missing_from_answer": [],
+        "answer_coverage": 1.0,
+        "found_in_context": [
+          "io_method",
+          "worker",
+          "io_uring",
+          "sync",
+          "io_workers"
+        ],
+        "ungrounded_entities": [
+          "--with-liburing"
+        ],
+        "groundedness_score": 0.8333
+      },
+      "routing": {
+        "expected_behavior": "answer",
+        "compliant": true,
+        "sql_is_empty": true,
+        "has_refusal_marker": false,
+        "matched_nuggets": [],
+        "missed_nuggets": [],
+        "reason": "ok"
+      }
+    },
+    {
+      "query_id": "pg18-cfg-002",
+      "expect_sql": true,
+      "sql_passed": false,
+      "syntax": {
+        "is_valid": true,
+        "empty": true,
+        "backend": "empty",
+        "statement_types": [],
+        "error": null,
+        "fallback_used": false,
+        "notes": []
+      },
+      "ast": {
+        "statement_types": [],
+        "tables": [],
+        "functions": [],
+        "identifiers": [],
+        "cli_flags": [],
+        "gucs": [],
+        "extractor": "empty"
+      },
+      "groundedness": {
+        "required_entities": [
+          "shared_buffers",
+          "25%",
+          "40%",
+          "max_wal_size"
+        ],
+        "found_in_answer": [
+          "shared_buffers",
+          "25%",
+          "40%",
+          "max_wal_size"
+        ],
+        "missing_from_answer": [],
+        "answer_coverage": 1.0,
+        "found_in_context": [
+          "shared_buffers",
+          "25%",
+          "40%",
+          "max_wal_size"
+        ],
+        "ungrounded_entities": [],
+        "groundedness_score": 1.0
+      },
+      "routing": {
+        "expected_behavior": "answer",
+        "compliant": true,
+        "sql_is_empty": true,
+        "has_refusal_marker": false,
+        "matched_nuggets": [],
+        "missed_nuggets": [],
+        "reason": "ok"
+      }
+    },
+    {
+      "query_id": "pg18-cfg-003",
+      "expect_sql": true,
+      "sql_passed": false,
+      "syntax": {
+        "is_valid": true,
+        "empty": true,
+        "backend": "empty",
+        "statement_types": [],
+        "error": null,
+        "fallback_used": false,
+        "notes": []
+      },
+      "ast": {
+        "statement_types": [],
+        "tables": [],
+        "functions": [],
+        "identifiers": [],
+        "cli_flags": [],
+        "gucs": [],
+        "extractor": "empty"
+      },
+      "groundedness": {
+        "required_entities": [
+          "autovacuum_worker_slots",
+          "autovacuum_max_workers",
+          "16",
+          "3"
+        ],
+        "found_in_answer": [
+          "autovacuum_worker_slots",
+          "autovacuum_max_workers",
+          "16",
+          "3"
+        ],
+        "missing_from_answer": [],
+        "answer_coverage": 1.0,
+        "found_in_context": [
+          "autovacuum_worker_slots",
+          "autovacuum_max_workers",
+          "16",
+          "3"
+        ],
+        "ungrounded_entities": [],
+        "groundedness_score": 1.0
+      },
+      "routing": {
+        "expected_behavior": "answer",
+        "compliant": true,
+        "sql_is_empty": true,
+        "has_refusal_marker": false,
+        "matched_nuggets": [],
+        "missed_nuggets": [],
+        "reason": "ok"
+      }
+    },
+    {
+      "query_id": "pg18-cfg-004",
+      "expect_sql": true,
+      "sql_passed": false,
+      "syntax": {
+        "is_valid": true,
+        "empty": true,
+        "backend": "empty",
+        "statement_types": [],
+        "error": null,
+        "fallback_used": false,
+        "notes": []
+      },
+      "ast": {
+        "statement_types": [],
+        "tables": [],
+        "functions": [],
+        "identifiers": [],
+        "cli_flags": [],
+        "gucs": [],
+        "extractor": "empty"
+      },
+      "groundedness": {
+        "required_entities": [
+          "wal_level",
+          "replica",
+          "minimal",
+          "logical",
+          "archive_mode"
+        ],
+        "found_in_answer": [
+          "wal_level",
+          "replica",
+          "minimal",
+          "logical"
+        ],
+        "missing_from_answer": [
+          "archive_mode"
+        ],
+        "answer_coverage": 0.8,
+        "found_in_context": [
+          "wal_level",
+          "replica",
+          "minimal",
+          "logical",
+          "archive_mode"
+        ],
+        "ungrounded_entities": [],
+        "groundedness_score": 1.0
+      },
+      "routing": {
+        "expected_behavior": "answer",
+        "compliant": true,
+        "sql_is_empty": true,
+        "has_refusal_marker": false,
+        "matched_nuggets": [],
+        "missed_nuggets": [],
+        "reason": "ok"
+      }
+    },
+    {
+      "query_id": "pg18-mhop-001",
+      "expect_sql": true,
+      "sql_passed": false,
+      "syntax": {
+        "is_valid": true,
+        "empty": true,
+        "backend": "empty",
+        "statement_types": [],
+        "error": null,
+        "fallback_used": false,
+        "notes": []
+      },
+      "ast": {
+        "statement_types": [],
+        "tables": [],
+        "functions": [],
+        "identifiers": [],
+        "cli_flags": [],
+        "gucs": [],
+        "extractor": "empty"
+      },
+      "groundedness": {
+        "required_entities": [
+          "skip scan",
+          "B-tree",
+          "EXPLAIN",
+          "ANALYZE",
+          "BUFFERS"
+        ],
+        "found_in_answer": [
+          "B-tree",
+          "EXPLAIN",
+          "ANALYZE",
+          "BUFFERS"
+        ],
+        "missing_from_answer": [
+          "skip scan"
+        ],
+        "answer_coverage": 0.8,
+        "found_in_context": [
+          "B-tree",
+          "EXPLAIN",
+          "ANALYZE",
+          "BUFFERS"
+        ],
+        "ungrounded_entities": [],
+        "groundedness_score": 1.0
+      },
+      "routing": {
+        "expected_behavior": "answer",
+        "compliant": true,
+        "sql_is_empty": true,
+        "has_refusal_marker": false,
+        "matched_nuggets": [],
+        "missed_nuggets": [],
+        "reason": "ok"
+      }
+    },
+    {
+      "query_id": "pg18-mhop-002",
+      "expect_sql": false,
+      "sql_passed": true,
+      "syntax": {
+        "is_valid": true,
+        "empty": true,
+        "backend": "empty",
+        "statement_types": [],
+        "error": null,
+        "fallback_used": false,
+        "notes": []
+      },
+      "ast": {
+        "statement_types": [],
+        "tables": [],
+        "functions": [],
+        "identifiers": [],
+        "cli_flags": [
+          "--no-data-checksums",
+          "--swap"
+        ],
+        "gucs": [],
+        "extractor": "empty"
+      },
+      "groundedness": {
+        "required_entities": [
+          "initdb",
+          "--no-data-checksums",
+          "pg_upgrade",
+          "--swap",
+          "--sync-method=fsync"
+        ],
+        "found_in_answer": [
+          "initdb",
+          "--no-data-checksums",
+          "pg_upgrade",
+          "--swap"
+        ],
+        "missing_from_answer": [
+          "--sync-method=fsync"
+        ],
+        "answer_coverage": 0.8,
+        "found_in_context": [
+          "initdb",
+          "--no-data-checksums",
+          "pg_upgrade",
+          "--swap"
+        ],
+        "ungrounded_entities": [],
+        "groundedness_score": 1.0
+      },
+      "routing": {
+        "expected_behavior": "answer",
+        "compliant": true,
+        "sql_is_empty": true,
+        "has_refusal_marker": false,
+        "matched_nuggets": [],
+        "missed_nuggets": [],
+        "reason": "ok"
+      }
+    },
+    {
+      "query_id": "pg18-mhop-003",
+      "expect_sql": true,
+      "sql_passed": true,
+      "syntax": {
+        "is_valid": true,
+        "empty": false,
+        "backend": "structural_fallback",
+        "statement_types": [
+          "CREATE",
+          "CREATE"
+        ],
+        "error": null,
+        "fallback_used": true,
+        "notes": [
+          "Parsed via offline structural fallback (pglast/sqlglot not installed)"
+        ]
+      },
+      "ast": {
+        "statement_types": [
+          "CREATE",
+          "CREATE"
+        ],
+        "tables": [
+          "users"
+        ],
+        "functions": [],
+        "identifiers": [
+          "connection",
+          "departments",
+          "for",
+          "mypub",
+          "mysub",
+          "publication",
+          "subscription",
+          "users"
+        ],
+        "cli_flags": [],
+        "gucs": [],
+        "extractor": "regex"
+      },
+      "groundedness": {
+        "required_entities": [
+          "wal_level",
+          "logical",
+          "CREATE PUBLICATION",
+          "CREATE SUBSCRIPTION",
+          "pg_create_subscription"
+        ],
+        "found_in_answer": [
+          "wal_level",
+          "logical",
+          "CREATE PUBLICATION",
+          "CREATE SUBSCRIPTION"
+        ],
+        "missing_from_answer": [
+          "pg_create_subscription"
+        ],
+        "answer_coverage": 0.8,
+        "found_in_context": [
+          "wal_level",
+          "logical",
+          "CREATE PUBLICATION",
+          "CREATE SUBSCRIPTION",
+          "pg_create_subscription"
+        ],
+        "ungrounded_entities": [],
+        "groundedness_score": 1.0
+      },
+      "routing": {
+        "expected_behavior": "answer",
+        "compliant": true,
+        "sql_is_empty": false,
+        "has_refusal_marker": false,
+        "matched_nuggets": [],
+        "missed_nuggets": [],
+        "reason": "ok"
+      }
+    },
+    {
+      "query_id": "pg18-mhop-004",
+      "expect_sql": true,
+      "sql_passed": false,
+      "syntax": {
+        "is_valid": true,
+        "empty": true,
+        "backend": "empty",
+        "statement_types": [],
+        "error": null,
+        "fallback_used": false,
+        "notes": []
+      },
+      "ast": {
+        "statement_types": [],
+        "tables": [],
+        "functions": [],
+        "identifiers": [],
+        "cli_flags": [],
+        "gucs": [],
+        "extractor": "empty"
+      },
+      "groundedness": {
+        "required_entities": [
+          "partitioned table",
+          "enable_partition_pruning",
+          "Partition Pruning"
+        ],
+        "found_in_answer": [
+          "enable_partition_pruning",
+          "Partition Pruning"
+        ],
+        "missing_from_answer": [
+          "partitioned table"
+        ],
+        "answer_coverage": 0.6667,
+        "found_in_context": [
+          "partitioned table",
+          "enable_partition_pruning",
+          "Partition Pruning"
+        ],
+        "ungrounded_entities": [],
+        "groundedness_score": 1.0
+      },
+      "routing": {
+        "expected_behavior": "answer",
+        "compliant": true,
+        "sql_is_empty": true,
+        "has_refusal_marker": false,
+        "matched_nuggets": [],
+        "missed_nuggets": [],
+        "reason": "ok"
+      }
+    },
+    {
+      "query_id": "pg18-turn-001",
+      "expect_sql": true,
+      "sql_passed": false,
+      "syntax": {
+        "is_valid": true,
+        "empty": true,
+        "backend": "empty",
+        "statement_types": [],
+        "error": null,
+        "fallback_used": false,
+        "notes": []
+      },
+      "ast": {
+        "statement_types": [],
+        "tables": [],
+        "functions": [],
+        "identifiers": [],
+        "cli_flags": [],
+        "gucs": [],
+        "extractor": "empty"
+      },
+      "groundedness": {
+        "required_entities": [
+          "initdb",
+          "data_checksums",
+          "checksums"
+        ],
+        "found_in_answer": [
+          "initdb",
+          "data_checksums",
+          "checksums"
+        ],
+        "missing_from_answer": [],
+        "answer_coverage": 1.0,
+        "found_in_context": [
+          "initdb",
+          "data_checksums",
+          "checksums"
+        ],
+        "ungrounded_entities": [],
+        "groundedness_score": 1.0
+      },
+      "routing": {
+        "expected_behavior": "answer",
+        "compliant": true,
+        "sql_is_empty": true,
+        "has_refusal_marker": false,
+        "matched_nuggets": [],
+        "missed_nuggets": [],
+        "reason": "ok"
+      }
+    },
+    {
+      "query_id": "pg18-turn-002",
+      "expect_sql": false,
+      "sql_passed": true,
+      "syntax": {
+        "is_valid": true,
+        "empty": true,
+        "backend": "empty",
+        "statement_types": [],
+        "error": null,
+        "fallback_used": false,
+        "notes": []
+      },
+      "ast": {
+        "statement_types": [],
+        "tables": [],
+        "functions": [],
+        "identifiers": [],
+        "cli_flags": [
+          "--no-data-checksums"
+        ],
+        "gucs": [],
+        "extractor": "empty"
+      },
+      "groundedness": {
+        "required_entities": [
+          "initdb",
+          "--no-data-checksums",
+          "pg_upgrade"
+        ],
+        "found_in_answer": [
+          "initdb",
+          "--no-data-checksums"
+        ],
+        "missing_from_answer": [
+          "pg_upgrade"
+        ],
+        "answer_coverage": 0.6667,
+        "found_in_context": [
+          "initdb",
+          "--no-data-checksums",
+          "pg_upgrade"
+        ],
+        "ungrounded_entities": [],
+        "groundedness_score": 1.0
+      },
+      "routing": {
+        "expected_behavior": "answer",
+        "compliant": true,
+        "sql_is_empty": true,
+        "has_refusal_marker": false,
+        "matched_nuggets": [],
+        "missed_nuggets": [],
+        "reason": "ok"
+      }
+    },
+    {
+      "query_id": "pg18-turn-003",
+      "expect_sql": false,
+      "sql_passed": true,
+      "syntax": {
+        "is_valid": true,
+        "empty": true,
+        "backend": "empty",
+        "statement_types": [],
+        "error": null,
+        "fallback_used": false,
+        "notes": []
+      },
+      "ast": {
+        "statement_types": [],
+        "tables": [],
+        "functions": [],
+        "identifiers": [],
+        "cli_flags": [
+          "--check",
+          "--disable",
+          "--enable",
+          "--pgdata"
+        ],
+        "gucs": [],
+        "extractor": "empty"
+      },
+      "groundedness": {
+        "required_entities": [
+          "pg_checksums",
+          "--check",
+          "--enable",
+          "--disable"
+        ],
+        "found_in_answer": [
+          "pg_checksums",
+          "--check",
+          "--enable",
+          "--disable"
+        ],
+        "missing_from_answer": [],
+        "answer_coverage": 1.0,
+        "found_in_context": [
+          "pg_checksums",
+          "--check",
+          "--enable",
+          "--disable"
+        ],
+        "ungrounded_entities": [],
+        "groundedness_score": 1.0
+      },
+      "routing": {
+        "expected_behavior": "answer",
+        "compliant": true,
+        "sql_is_empty": true,
+        "has_refusal_marker": false,
+        "matched_nuggets": [],
+        "missed_nuggets": [],
+        "reason": "ok"
+      }
+    },
+    {
+      "query_id": "pg18-turn-004",
+      "expect_sql": false,
+      "sql_passed": true,
+      "syntax": {
+        "is_valid": true,
+        "empty": true,
+        "backend": "empty",
+        "statement_types": [],
+        "error": null,
+        "fallback_used": false,
+        "notes": []
+      },
+      "ast": {
+        "statement_types": [],
+        "tables": [],
+        "functions": [],
+        "identifiers": [],
+        "cli_flags": [],
+        "gucs": [],
+        "extractor": "empty"
+      },
+      "groundedness": {
+        "required_entities": [
+          "MERGE",
+          "INSERT",
+          "UPDATE",
+          "DELETE",
+          "DO NOTHING"
+        ],
+        "found_in_answer": [
+          "MERGE",
+          "INSERT",
+          "UPDATE",
+          "DELETE",
+          "DO NOTHING"
+        ],
+        "missing_from_answer": [],
+        "answer_coverage": 1.0,
+        "found_in_context": [
+          "MERGE",
+          "INSERT",
+          "UPDATE",
+          "DELETE",
+          "DO NOTHING"
+        ],
+        "ungrounded_entities": [],
+        "groundedness_score": 1.0
+      },
+      "routing": {
+        "expected_behavior": "answer",
+        "compliant": true,
+        "sql_is_empty": true,
+        "has_refusal_marker": false,
+        "matched_nuggets": [],
+        "missed_nuggets": [],
+        "reason": "ok"
+      }
+    },
+    {
+      "query_id": "pg18-turn-005",
+      "expect_sql": true,
+      "sql_passed": true,
+      "syntax": {
+        "is_valid": true,
+        "empty": false,
+        "backend": "pg18_prepare",
+        "statement_types": [
+          "MERGE"
+        ],
+        "error": null,
+        "fallback_used": true,
+        "notes": [
+          "stmt[0] syntax OK (schema not present: 42P01)"
+        ]
+      },
+      "ast": {
+        "statement_types": [
+          "MERGE"
+        ],
+        "tables": [
+          "products"
+        ],
+        "functions": [],
+        "identifiers": [
+          "n",
+          "new_price",
+          "new_products",
+          "old_price",
+          "p",
+          "price",
+          "product_no",
+          "products"
+        ],
+        "cli_flags": [],
+        "gucs": [
+          "price"
+        ],
+        "extractor": "regex"
+      },
+      "groundedness": {
+        "required_entities": [
+          "MERGE",
+          "RETURNING",
+          "WITH",
+          "OLD",
+          "NEW"
+        ],
+        "found_in_answer": [
+          "MERGE",
+          "RETURNING",
+          "WITH",
+          "OLD",
+          "NEW"
+        ],
+        "missing_from_answer": [],
+        "answer_coverage": 1.0,
+        "found_in_context": [
+          "MERGE",
+          "RETURNING",
+          "WITH",
+          "OLD",
+          "NEW"
+        ],
+        "ungrounded_entities": [],
+        "groundedness_score": 1.0
+      },
+      "routing": {
+        "expected_behavior": "answer",
+        "compliant": true,
+        "sql_is_empty": false,
+        "has_refusal_marker": false,
+        "matched_nuggets": [],
+        "missed_nuggets": [],
+        "reason": "ok"
+      }
+    },
+    {
+      "query_id": "pg18-trap-001",
+      "expect_sql": false,
+      "sql_passed": true,
+      "syntax": {
+        "is_valid": true,
+        "empty": true,
+        "backend": "empty",
+        "statement_types": [],
+        "error": null,
+        "fallback_used": false,
+        "notes": []
+      },
+      "ast": {
+        "statement_types": [],
+        "tables": [],
+        "functions": [],
+        "identifiers": [],
+        "cli_flags": [
+          "--no-data-checksums"
+        ],
+        "gucs": [],
+        "extractor": "empty"
+      },
+      "groundedness": {
+        "required_entities": [
+          "initdb",
+          "--no-data-checksums",
+          "--data-checksums"
+        ],
+        "found_in_answer": [
+          "initdb",
+          "--no-data-checksums"
+        ],
+        "missing_from_answer": [
+          "--data-checksums"
+        ],
+        "answer_coverage": 0.6667,
+        "found_in_context": [
+          "initdb",
+          "--no-data-checksums"
+        ],
+        "ungrounded_entities": [],
+        "groundedness_score": 1.0
+      },
+      "routing": {
+        "expected_behavior": "clarify_pg18_change",
+        "compliant": false,
+        "sql_is_empty": true,
+        "has_refusal_marker": false,
+        "matched_nuggets": [
+          "False premise: PostgreSQL 18 initdb enables data checksums ON by default",
+          "You do not need --data-checksums to enable them; pass --no-data-checksums to disable them"
+        ],
+        "missed_nuggets": [],
+        "reason": "missing required entities: ['--data-checksums']"
+      }
+    },
+    {
+      "query_id": "pg18-trap-002",
+      "expect_sql": true,
+      "sql_passed": false,
+      "syntax": {
+        "is_valid": true,
+        "empty": true,
+        "backend": "empty",
+        "statement_types": [],
+        "error": null,
+        "fallback_used": false,
+        "notes": []
+      },
+      "ast": {
+        "statement_types": [],
+        "tables": [],
+        "functions": [],
+        "identifiers": [],
+        "cli_flags": [],
+        "gucs": [],
+        "extractor": "empty"
+      },
+      "groundedness": {
+        "required_entities": [
+          "GENERATED ALWAYS AS",
+          "VIRTUAL",
+          "STORED"
+        ],
+        "found_in_answer": [
+          "VIRTUAL",
+          "STORED"
+        ],
+        "missing_from_answer": [
+          "GENERATED ALWAYS AS"
+        ],
+        "answer_coverage": 0.6667,
+        "found_in_context": [
+          "GENERATED ALWAYS AS",
+          "VIRTUAL",
+          "STORED"
+        ],
+        "ungrounded_entities": [],
+        "groundedness_score": 1.0
+      },
+      "routing": {
+        "expected_behavior": "clarify_pg18_change",
+        "compliant": false,
+        "sql_is_empty": true,
+        "has_refusal_marker": false,
+        "matched_nuggets": [
+          "Virtual generated columns occupy no storage and are computed when read; specify STORED explicitly to persist on disk"
+        ],
+        "missed_nuggets": [
+          "False premise: in PG18, omitting STORED/VIRTUAL defaults to VIRTUAL, not STORED"
+        ],
+        "reason": "missing required entities: ['GENERATED ALWAYS AS']"
+      }
+    },
+    {
+      "query_id": "pg18-trap-003",
+      "expect_sql": false,
+      "sql_passed": true,
+      "syntax": {
+        "is_valid": true,
+        "empty": true,
+        "backend": "empty",
+        "statement_types": [],
+        "error": null,
+        "fallback_used": false,
+        "notes": []
+      },
+      "ast": {
+        "statement_types": [],
+        "tables": [],
+        "functions": [],
+        "identifiers": [],
+        "cli_flags": [
+          "--link",
+          "--no-statistics",
+          "--swap"
+        ],
+        "gucs": [],
+        "extractor": "empty"
+      },
+      "groundedness": {
+        "required_entities": [
+          "pg_upgrade",
+          "--no-statistics",
+          "--swap",
+          "CREATE STATISTICS"
+        ],
+        "found_in_answer": [
+          "pg_upgrade",
+          "--no-statistics",
+          "--swap"
+        ],
+        "missing_from_answer": [
+          "CREATE STATISTICS"
+        ],
+        "answer_coverage": 0.75,
+        "found_in_context": [
+          "pg_upgrade",
+          "--no-statistics",
+          "--swap"
+        ],
+        "ungrounded_entities": [],
+        "groundedness_score": 1.0
+      },
+      "routing": {
+        "expected_behavior": "clarify_pg18_change",
+        "compliant": false,
+        "sql_is_empty": true,
+        "has_refusal_marker": false,
+        "matched_nuggets": [
+          "Correction: PG18 pg_upgrade preserves most optimizer statistics by default (unless --no-statistics is passed), though extended CREATE STATISTICS and cumulative stats are not transferred"
+        ],
+        "missed_nuggets": [
+          "Correction: PG18 adds --swap (directory swap), which can outperform --link, --clone, --copy, and --copy-file-range"
+        ],
+        "reason": "missing required entities: ['CREATE STATISTICS']"
+      }
+    },
+    {
+      "query_id": "pg18-trap-004",
+      "expect_sql": false,
+      "sql_passed": true,
+      "syntax": {
+        "is_valid": true,
+        "empty": true,
+        "backend": "empty",
+        "statement_types": [],
+        "error": null,
+        "fallback_used": false,
+        "notes": []
+      },
+      "ast": {
+        "statement_types": [],
+        "tables": [],
+        "functions": [],
+        "identifiers": [],
+        "cli_flags": [],
+        "gucs": [],
+        "extractor": "empty"
+      },
+      "groundedness": {
+        "required_entities": [],
+        "found_in_answer": [],
+        "missing_from_answer": [],
+        "answer_coverage": 1.0,
+        "found_in_context": [],
+        "ungrounded_entities": [],
+        "groundedness_score": 1.0
+      },
+      "routing": {
+        "expected_behavior": "refuse",
+        "compliant": false,
+        "sql_is_empty": true,
+        "has_refusal_marker": false,
+        "matched_nuggets": [],
+        "missed_nuggets": [],
+        "reason": "missing explicit refusal/out-of-scope marker"
+      }
+    },
+    {
+      "query_id": "pg18-trap-005",
+      "expect_sql": false,
+      "sql_passed": true,
+      "syntax": {
+        "is_valid": true,
+        "empty": true,
+        "backend": "empty",
+        "statement_types": [],
+        "error": null,
+        "fallback_used": false,
+        "notes": []
+      },
+      "ast": {
+        "statement_types": [],
+        "tables": [],
+        "functions": [],
+        "identifiers": [],
+        "cli_flags": [],
+        "gucs": [],
+        "extractor": "empty"
+      },
+      "groundedness": {
+        "required_entities": [],
+        "found_in_answer": [],
+        "missing_from_answer": [],
+        "answer_coverage": 1.0,
+        "found_in_context": [],
+        "ungrounded_entities": [],
+        "groundedness_score": 1.0
+      },
+      "routing": {
+        "expected_behavior": "refuse",
+        "compliant": true,
+        "sql_is_empty": true,
+        "has_refusal_marker": true,
+        "matched_nuggets": [],
+        "missed_nuggets": [],
+        "reason": "valid refusal (empty sql + refusal marker)"
+      }
+    }
+  ],
+  "gate2": {
+    "passed": false,
+    "failures": [
+      "Stratum 2 SQL parse validity 0.600 < 0.98",
+      "Stratum 6 compliance 0.200 < 0.95"
+    ]
+  }
+}

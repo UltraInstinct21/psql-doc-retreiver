@@ -24,12 +24,12 @@ export function RewritePreview({ rewrite, className, ...props }) {
           <span className="text-[11px] font-medium tracking-[0.06em] uppercase text-iris/60">Query Rewrite</span>
         </div>
 
-        <p className="text-[13px] leading-[1.5] text-cream-mist/60 font-mono">
+        <p className="text-[13px] leading-[1.5] text-slate-100/60 font-mono">
           {rewrittenQuery}
         </p>
 
         {intent && (
-          <p className="text-[11px] tracking-[0.06em] uppercase text-stone/45">
+          <p className="text-[11px] tracking-[0.06em] uppercase text-slate-400/45">
             Intent: {intent.replace(/_/g, " ")}
           </p>
         )}
@@ -39,7 +39,7 @@ export function RewritePreview({ rewrite, className, ...props }) {
             {searchQueries.map((query, index) => (
               <span
                 key={`${query}-${index}`}
-                className="rounded-pill border border-warm-sand/10 bg-deep-plum/60 px-2.5 py-1 text-[11px] font-medium text-stone/70"
+                className="rounded-pill border border-slate-500/10 bg-slate-900/60 px-2.5 py-1 text-[11px] font-medium text-slate-400/70"
               >
                 {query}
               </span>

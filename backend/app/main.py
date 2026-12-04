@@ -21,7 +21,14 @@ async def lifespan(app: FastAPI):
     app.state.rag_service = RAGService()
     await app.state.rag_service.initialize()
     yield
-    await pg_pool.close()
+    try:
+        await app.state.rag_service.close()
+    except Exception:
+        pass
+    try:
+        await pg_pool.close(timeout=5.0)
+    except Exception:
+        pass
 
 
 app = FastAPI(title=settings.app_name, lifespan=lifespan)

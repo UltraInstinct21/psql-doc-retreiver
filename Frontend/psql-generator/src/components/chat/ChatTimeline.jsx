@@ -52,7 +52,7 @@ export function ChatTimeline({
             {msg.type === "loading" && (
               <MessageBubble>
                 <div className="flex items-center gap-2">
-                  <Loader className="size-3.5 animate-spin text-stone" />
+                  <Loader className="size-3.5 animate-spin text-slate-400" />
                   <span>{msg.content || loadingLabel}</span>
                 </div>
               </MessageBubble>
@@ -64,7 +64,7 @@ export function ChatTimeline({
         {isLoading && !messages.some((msg) => msg.type === "loading") && (
           <MessageBubble>
             <div className="flex items-center gap-2">
-              <Loader className="size-3.5 animate-spin text-stone" />
+              <Loader className="size-3.5 animate-spin text-slate-400" />
               <span>{loadingLabel}</span>
             </div>
           </MessageBubble>

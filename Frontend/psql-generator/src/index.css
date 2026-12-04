@@ -3,7 +3,7 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter";
 
-/* ─── Dashlane: Midnight Vault with Mint Keyholes ─── */
+/* --- Slate black with Mint Keyhole accents --- */
 
 @custom-variant dark (&:is(.dark *));
 
@@ -13,20 +13,13 @@
   --font-sans: var(--font-saans);
   --font-mono: var(--font-saansmono);
 
-  /* ── Colors ── */
-  --color-cocoa-black: #200f0a;
-  --color-cream-mist: #fcfaf9;
-  --color-warm-sand: #e3ccc0;
-  --color-ash-gray: #e5e7eb;
-  --color-stone: #a69f9d;
-  --color-deep-plum: #2b2538;
-  --color-aubergine: #4d3f3b;
+  /* -- Colors (slate surfaces, mint + iris accents) -- */
   --color-mint-keyhole: #a2f6f5;
   --color-iris: #858df9;
   --color-periwinkle: #6c74df;
   --color-lavender-mist: #b6bbfb;
 
-  /* ── Typography Scale ── */
+  /* -- Typography Scale -- */
   --text-caption: 12px;
   --leading-caption: 1.5;
   --tracking-caption: 0.24px;
@@ -55,7 +48,7 @@
   --leading-display-xl: 1.1;
   --tracking-display-xl: 1px;
 
-  /* ── Spacing (4px base) ── */
+  /* -- Spacing (4px base) -- */
   --spacing-4: 4px;
   --spacing-8: 8px;
   --spacing-12: 12px;
@@ -71,7 +64,7 @@
   --spacing-80: 80px;
   --spacing-120: 120px;
 
-  /* ── Border Radius ── */
+  /* -- Border Radius -- */
   --radius-xs: 2px;
   --radius-sm: 4px;
   --radius-md: 8px;
@@ -81,11 +74,11 @@
   --radius-3xl: 32px;
   --radius-pill: 9999px;
 
-  /* ── Weight Tokens (for reference) ── */
+  /* -- Weight Tokens (for reference) -- */
   --font-weight-light: 300;
   --font-weight-medium: 500;
 
-  /* ── Shadcn / Theme Variable Passthrough ── */
+  /* -- Shadcn / Theme Variable Passthrough -- */
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
   --color-chart-3: var(--chart-3);
@@ -111,41 +104,41 @@
   --color-background: var(--background);
 }
 
-/* ─── Force Dark (Dashlane is a dark-only palette) ─── */
-/* .light gets same vars — theme toggle is a no-op in this app */
+/* --- Force Dark (dark-only slate palette) --- */
+/* .light gets same vars - theme toggle is a no-op in this app */
 :root,
 .dark,
 .light {
   /* Page & surface */
-  --background: #200f0a;
-  --foreground: #fcfaf9;
-  --card: #2b2538;
-  --card-foreground: #fcfaf9;
-  --popover: #2b2538;
-  --popover-foreground: #fcfaf9;
+  --background: #020617;
+  --foreground: #f1f5f9;
+  --card: #0f172a;
+  --card-foreground: #f1f5f9;
+  --popover: #0f172a;
+  --popover-foreground: #f1f5f9;
 
   /* Primary = Mint Keyhole */
   --primary: #a2f6f5;
-  --primary-foreground: #200f0a;
+  --primary-foreground: #020617;
 
   /* Secondary = Iris */
   --secondary: #858df9;
-  --secondary-foreground: #fcfaf9;
+  --secondary-foreground: #f1f5f9;
 
-  /* Muted = Deep Plum */
-  --muted: #2b2538;
-  --muted-foreground: #a69f9d;
+  /* Muted = Slate 900 */
+  --muted: #0f172a;
+  --muted-foreground: #94a3b8;
 
-  /* Accent = Aubergine */
-  --accent: #4d3f3b;
-  --accent-foreground: #fcfaf9;
+  /* Accent = Slate 800 */
+  --accent: #1e293b;
+  --accent-foreground: #f1f5f9;
 
   /* Destructive */
   --destructive: oklch(0.637 0.237 25.331);
 
-  /* Borders & inputs — warm sand */
-  --border: rgba(227, 204, 192, 0.15);
-  --input: rgba(227, 204, 192, 0.25);
+  /* Borders & inputs - slate */
+  --border: rgba(100, 116, 139, 0.2);
+  --input: rgba(100, 116, 139, 0.3);
   --ring: #a2f6f5;
 
   /* Radius */
@@ -165,7 +158,7 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-cocoa-black text-cream-mist font-sans;
+    @apply bg-slate-950 text-slate-100 font-sans;
     font-size: 16px;
     line-height: 1.5;
     letter-spacing: 0.16px;
@@ -181,7 +174,7 @@
     background-color: rgba(162, 246, 245, 0.2);
   }
 
-  /* Scrollbar — subtle mint on cocoa */
+  /* Scrollbar - subtle slate */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -190,10 +183,10 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(227, 204, 192, 0.15);
+    background: rgba(100, 116, 139, 0.3);
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(227, 204, 192, 0.25);
+    background: rgba(100, 116, 139, 0.45);
   }
 }

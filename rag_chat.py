@@ -43,8 +43,14 @@ async def main():
 
         print("\n📚 Top Documents (Reranked):\n")
         for i, chunk in enumerate(response.chunks, 1):
-            print(f"--- Document {i} ---")
-            print(f"Heading: {chunk.title} | Source: {chunk.source} | Rerank Score: {chunk.score:.4f}")
+            print(f"--- Document {i} (rank #{chunk.rank or i} | {chunk.scoring_method}) ---")
+            print(f"Heading: {chunk.title} | Source: {chunk.source} | Score: {chunk.score:.4f} [0-1 min-max]")
+            vec = f"{chunk.vector_score:.4f}" if chunk.vector_score is not None else "-"
+            fts = f"{chunk.fts_score:.4f}" if chunk.fts_score is not None else "-"
+            fus = f"{chunk.fusion_score:.4f}" if chunk.fusion_score is not None else "-"
+            rr = f"{chunk.rerank_raw:.2f}" if chunk.rerank_raw is not None else "-"
+            rn = f"{chunk.rerank_norm:.4f}" if chunk.rerank_norm is not None else "-"
+            print(f"Breakdown: vector={vec} fts={fts} fusion={fus} rerank_raw={rr} rerank_norm={rn}")
             print(f"Content:\n{chunk.content}")
             print()
 

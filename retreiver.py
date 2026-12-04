@@ -29,9 +29,15 @@ async def main():
 
         print("\n📄 Top Results:\n" + "-" * 50)
         for i, chunk in enumerate(response.chunks, 1):
-            print(f"\nResult {i}")
-            print(f"Source: {chunk.source} | Score: {chunk.score:.4f}")
+            print(f"\nResult {i} (rank #{chunk.rank or i} | {chunk.scoring_method})")
+            print(f"Source: {chunk.source} | Score: {chunk.score:.4f} [0-1 min-max per query]")
             print(f"Heading: {chunk.title}")
+            vec = f"{chunk.vector_score:.4f}" if chunk.vector_score is not None else "-"
+            fts = f"{chunk.fts_score:.4f}" if chunk.fts_score is not None else "-"
+            fus = f"{chunk.fusion_score:.4f}" if chunk.fusion_score is not None else "-"
+            rr = f"{chunk.rerank_raw:.2f}" if chunk.rerank_raw is not None else "-"
+            rn = f"{chunk.rerank_norm:.4f}" if chunk.rerank_norm is not None else "-"
+            print(f"Breakdown: vector={vec} fts={fts} fusion={fus} rerank_raw={rr} rerank_norm={rn}")
             # Print first 500 chars of content (similar to original)
             print("Content:\n", chunk.content[:500])
 

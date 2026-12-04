@@ -27,6 +27,8 @@ async def chat(
         history=history,
         retrieval_enabled=payload.retrieval_enabled,
         top_k=payload.top_k,
+        candidate_k=payload.candidate_k,
+        include_eval_trace=payload.include_eval_trace,
     )
 
     # Persist the exchange

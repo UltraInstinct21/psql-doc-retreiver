@@ -1,0 +1,9 @@
+# Evaluation & test-only dependencies (in addition to backend/requirements.txt)
+pytest
+pytest-asyncio
+ragas
+deepeval
+pglast
+sqlglot
+scipy
+numpy
