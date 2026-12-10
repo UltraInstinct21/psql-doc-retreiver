@@ -124,6 +124,8 @@ All benchmark runs below were executed on the **`ci_regression` split (`28` quer
 *(Note: Automated cross-family LLM judging was skipped because `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` / `EVAL_JUDGE_API_KEY` were unset; remaining Gate 2 items—`Stratum 2` strict SQL prompt phrasing `0.60` and `Stratum 6` compliance `0.20`—are documented in [`EVAL_RUN_LOG.md`](backend/evals/reports/EVAL_RUN_LOG.md).)*
 
 ### Running Tests & Evals
+
+The end-to-end runner uses Ragas Faithfulness to score each answer against the documentation shown to the generator. The first local replay scored all 28 saved regression answers with Qwen2.5 3B (16K context) and produced a mean of 0.3104. This evaluator has yet to be calibrated against human judgments. [Per-query Ragas report](backend/evals/reports/e2e_ragas_ci.json) · [Evaluation setup and commands](backend/evals/README.md#5-end-to-end-evaluation-nightly--release-gate-2)
 ```bash
 # Unit & API contract tests (51/51)
 ./venv/bin/python -m unittest discover -s backend/tests -v

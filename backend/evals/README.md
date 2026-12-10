@@ -4,13 +4,13 @@ Stage-isolated and end-to-end evaluation toolkit for the PostgreSQL 18 Documenta
 
 ## Components
 
-- `config.py`: Paths (`corpus_manifest.json`, `golden_v1.jsonl`, `calibration_human_100.jsonl`, `reports/`) and Gate 1/2 thresholds (`RERANKER_TIMEOUT_S >= 30.0`, bootstrap resamples, leakage bounds, judge calibration kappa gates).
+- `config.py`: Paths (`corpus_manifest.json`, `golden_v1.jsonl`, `calibration_human_100.jsonl`, `reports/`) and Gate 1/2 thresholds (`RERANKER_TIMEOUT_S >= 30.0`, bootstrap resamples, leakage bounds).
 - `corpus_audit.py`: Read-only audit of live `rag_db_qwen3.pg_docs_topicwise` + `chunks_final/` parity and frozen `corpus_manifest.json` exporter.
 - `matching.py`: Canonical PG18 section parser, TOC breadcrumb stack matcher, OR/AND `RelevantGroup` matching, mega-chunk parent-promotion guard, and fixed-rank group deduplication.
 - `retrieval_metrics.py`: `Precision@k` (`strict_penalize_dup` & `lenient_p`), `Recall@k`, `HitRate@k`, `MRR@k`, `MAP@k`, `NDCG@k`, `RecallRetention@5/20`, `HardNegSuppression@5`, Kendall's tau, and Jaccard `overlap@k`.
 - `sql_validator.py`: Deterministic SQL syntax validation (`pglast` -> `sqlglot` -> read-only PG 18.6 `PREPARE` in a rolled-back tx -> offline structural fallback), AST/identifier extraction, `required_entities` groundedness against `rendered_context`, and Stratum 6 `refuse` vs `clarify_pg18_change` routing check.
 - `stats.py`: 95% paired cluster bootstrap CIs (clustered by `session_group_id`), Fisher paired randomization tests, McNemar tests, and Benjamini-Hochberg FDR correction.
-- `judge.py`: Cross-family (non-Gemini enforced) LLM judge with `temperature=0.0`, 5 atomic binary criteria + quote evidence, pairwise `(A,B)/(B,A)` position swapping (`TIE` on flip), per-criterion Cohen's kappa calibration, and optional RAGAS/DeepEval adapters (`eval_trace.rendered_context`).
+- `ragas_eval.py` scores answers with Ragas and records per-query scores, means, coverage, and errors. Context-based metrics use the exact `eval_trace.rendered_context` shown to the generator.
 - `leakage_check.py`: Automated lexical Jaccard/ROUGE-1 (`<= 0.40`), verbatim heading/5-token span, embedding cosine (`<= 0.88`), and split/prompt isolation checks.
 
 ## Running Evaluations
@@ -54,13 +54,26 @@ Requires `JEV_API_KEY` / `OPENCODE_API_KEY` (or `~/.local/share/opencode/auth.js
 ```
 
 ### 5. End-to-End Evaluation (Nightly / Release Gate 2)
-Configure a non-Gemini judge (`EVAL_JUDGE_PROVIDER`, `EVAL_JUDGE_MODEL`, and `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` / `EVAL_JUDGE_API_KEY`) or pass `--skip-judge` for deterministic SQL + Stratum 6 + retrieval checks:
+Install the application and evaluation dependencies in the same environment.
+
+```bash
+./venv/bin/python -m pip install -r backend/requirements.txt -r backend/requirements-eval.txt
+```
+
+The runner scores Faithfulness by default. Set `EVAL_JUDGE_MODEL` to a non-Gemini evaluator model. Use `OPENAI_API_KEY` or `ANTHROPIC_API_KEY` for hosted evaluators. Set `EVAL_JUDGE_PROVIDER` and `EVAL_JUDGE_BASE_URL` for a compatible endpoint, and `EVAL_JUDGE_API_KEY` if it requires authentication.
+
+For example, with a local Ollama chat model installed, replay the checked-in answers and score them against their saved contexts. Choose a model context window large enough for the full rendered documentation and the judging prompts.
+
 ```bash
 ./venv/bin/python -m backend.evals.runners.run_e2e_eval \
-  --split ci_regression \
-  --calibration-file backend/evals/datasets/calibration_human_100.jsonl \
-  --fail-on-gate
+  --offline-traces backend/evals/reports/e2e_traces_ci_postfix.jsonl \
+  --judge-provider openai --judge-base-url http://localhost:11434/v1 \
+  --judge-model qwen2.5:3b --no-pg-fallback --fail-on-gate
 ```
+
+Omit `--offline-traces` to generate fresh answers. Use `--ragas-metrics faithfulness context_recall factual_correctness` to score selected metrics. The existing `--run-ragas` flag requests all four metrics, including noise sensitivity. Each context is one rendered document block, so noise sensitivity is measured at block granularity. For a run without retrieval, use `--ragas-metrics factual_correctness`. Use `--skip-ragas` (alias `--skip-judge`) for deterministic checks only.
+
+The JSON report records the evaluator model and provider, valid counts, per-query scores and errors under `ragas`. A missing trace or incomplete metric run returns a nonzero exit code. With `--fail-on-gate`, the runner also fails for mean Faithfulness below 0.90 or a failed deterministic gate. The Faithfulness threshold carries forward the earlier grounding target and needs calibration against human judgments. The old binary judge, pairwise judgments, and `--calibration-file` belonged to a different rubric. Historical reports retain their original schema.
 
 ### 6. Unit & Contract Tests (CI Gate 1)
 ```bash

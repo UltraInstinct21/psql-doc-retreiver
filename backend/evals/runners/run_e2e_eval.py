@@ -1,9 +1,10 @@
-"""Gate 2 end-to-end RAG evaluation runner (/chat + sql_validator + cross-family judge + RAGAS)."""
+"""Gate 2 end-to-end RAG evaluation runner (Ragas answer quality and PostgreSQL-specific checks)."""
 
 from __future__ import annotations
 
 import argparse
 import asyncio
+from contextlib import nullcontext
 from datetime import datetime, timezone
 import json
 import os
@@ -11,7 +12,6 @@ from pathlib import Path
 from typing import Any, Sequence
 
 from backend.evals.config import (
-    CALIBRATION_DATASET_PATH,
     CORPUS_MANIFEST_PATH,
     GOLDEN_DATASET_PATH,
     REPORTS_DIR,
@@ -20,14 +20,7 @@ from backend.evals.config import (
 
 os.environ.setdefault("RERANKER_TIMEOUT_S", str(eval_config.reranker_timeout_s))
 
-from backend.evals.judge import (
-    BINARY_CRITERIA,
-    CrossFamilyJudge,
-    JudgeEndpointConfig,
-    PointwiseJudgment,
-    calibrate_judge_against_human,
-    run_optional_ragas_deepeval,
-)
+from backend.evals.ragas_eval import METRIC_INPUTS, open_metrics, score_samples
 from backend.evals.retrieval_metrics import (
     QueryRetrievalMetrics,
     aggregate_retrieval_metrics,
@@ -87,31 +80,6 @@ async def _collect_e2e_traces(
     return traces
 
 
-async def _run_judge_batch(
-    judge: CrossFamilyJudge,
-    records: Sequence[dict[str, Any]],
-    trace_by_qid: dict[str, dict[str, Any]],
-) -> dict[str, PointwiseJudgment]:
-    judgments: dict[str, PointwiseJudgment] = {}
-    for rec in records:
-        qid = str(rec["query_id"])
-        tr = trace_by_qid.get(qid)
-        if tr is None:
-            continue
-        eval_trace = tr.get("eval_trace") or {}
-        rendered_context = str(eval_trace.get("rendered_context") or "")
-        ans = tr.get("answer") or {}
-        judgments[qid] = await judge.score_pointwise(
-            query_id=qid,
-            query=str(rec.get("resolved_query") or rec["query"]),
-            rendered_context=rendered_context,
-            answer_payload=ans,
-            key_nuggets=rec.get("key_nuggets") or (),
-            expected_behavior=str(rec.get("expected_behavior") or "answer"),
-        )
-    return judgments
-
-
 def _answer_to_text(answer: dict[str, Any]) -> str:
     parts = [
         str(answer.get("sql") or "").strip(),
@@ -130,22 +98,19 @@ def _reference_to_text(ref: dict[str, Any]) -> str:
     return "\n\n".join(p for p in parts if p)
 
 
-def evaluate_e2e_traces(
+async def evaluate_e2e_traces(
     records: Sequence[dict[str, Any]],
     traces: Sequence[dict[str, Any]],
     *,
     manifest_by_chunk_id: dict[str, dict[str, Any]],
     manifest_by_source: dict[str, dict[str, Any]],
-    judge: CrossFamilyJudge | None = None,
-    skip_judge: bool = False,
-    run_ragas: bool = False,
+    metrics: dict[str, Any] | None = None,
     use_pg_fallback: bool = True,
-    calibration_records: Sequence[dict[str, Any]] | None = None,
     top_k: int = eval_config.default_top_k,
     candidate_k: int = eval_config.default_candidate_k,
     bootstrap_resamples: int = eval_config.bootstrap_resamples,
 ) -> dict[str, Any]:
-    """Run deterministic SQL/Stratum 6 checks, retrieval quality, optional cross-family judge & RAGAS."""
+    """Score saved or live answers against the same rendered context used for generation."""
     trace_by_qid = {str(t.get("query_id") or ""): t for t in traces}
     session_group_by_qid = {
         str(r["query_id"]): str(r.get("session_group_id") or r["query_id"])
@@ -177,7 +142,7 @@ def evaluate_e2e_traces(
         qid = str(rec["query_id"])
         tr = trace_by_qid.get(qid)
         if tr is None:
-            continue
+            raise ValueError(f"Missing E2E trace for {qid}")
 
         ans = tr.get("answer") or {}
         eval_trace = tr.get("eval_trace") or {}
@@ -236,10 +201,10 @@ def evaluate_e2e_traces(
         ragas_samples.append(
             {
                 "query_id": qid,
-                "query": str(rec.get("resolved_query") or rec["query"]),
-                "rendered_context": rendered_ctx,
-                "answer_text": _answer_to_text(ans),
-                "reference_answer_text": _reference_to_text(rec.get("reference_answer") or {}),
+                "user_input": str(rec.get("resolved_query") or rec["query"]),
+                "retrieved_contexts": [rendered_ctx] if rendered_ctx else [],
+                "response": _answer_to_text(ans),
+                "reference": _reference_to_text(rec.get("reference_answer") or {}),
             }
         )
 
@@ -251,49 +216,7 @@ def evaluate_e2e_traces(
         n_resamples=bootstrap_resamples,
     )
 
-    judge_summary: dict[str, Any] = {"status": "skipped"}
-    judgments_by_qid: dict[str, PointwiseJudgment] = {}
-    if not skip_judge and judge is not None:
-        if not judge.is_configured:
-            judge_summary = {
-                "status": "skipped_missing_api_key",
-                "model": judge.config.model,
-                "provider": judge.config.provider,
-                "reason": "Set EVAL_JUDGE_API_KEY, ANTHROPIC_API_KEY, or OPENAI_API_KEY to enable cross-family judge.",
-            }
-        else:
-            judgments_by_qid = asyncio.run(_run_judge_batch(judge, records, trace_by_qid))
-            valid_judgments = [j for j in judgments_by_qid.values() if not j.error and j.criteria]
-            crit_means: dict[str, float] = {}
-            for crit in BINARY_CRITERIA:
-                vals = [j.criteria[crit].verdict for j in valid_judgments if crit in j.criteria]
-                if vals:
-                    crit_means[crit] = round(sum(vals) / float(len(vals)), 4)
-            judge_summary = {
-                "status": "completed",
-                "model": judge.config.model,
-                "provider": judge.config.provider,
-                "judged_count": len(valid_judgments),
-                "error_count": len(judgments_by_qid) - len(valid_judgments),
-                "criterion_pass_rates": crit_means,
-                "overall_pass_rate": (
-                    round(sum(j.pass_rate for j in valid_judgments) / len(valid_judgments), 4)
-                    if valid_judgments
-                    else None
-                ),
-                "per_query": {qid: j.to_dict() for qid, j in judgments_by_qid.items()},
-            }
-            if calibration_records:
-                judge_summary["calibration"] = calibrate_judge_against_human(
-                    calibration_records,
-                    list(judgments_by_qid.values()),
-                )
-
-    ragas_summary = (
-        run_optional_ragas_deepeval(ragas_samples)
-        if run_ragas
-        else {"status": "skipped_flag_not_set", "context_source": "eval_trace.rendered_context"}
-    )
+    ragas_summary = await score_samples(ragas_samples, metrics) if metrics else {"status": "skipped"}
 
     evaluated_n = len(sql_reports)
     denom = float(evaluated_n) if evaluated_n > 0 else 1.0
@@ -316,16 +239,11 @@ def evaluate_e2e_traces(
     if stratum6_compliance is not None and stratum6_compliance < 0.95:
         gate2_failures.append(f"Stratum 6 compliance {stratum6_compliance:.3f} < 0.95")
 
-    crit_rates = judge_summary.get("criterion_pass_rates") or {}
-    if "strictly_grounded_in_context" in crit_rates and crit_rates["strictly_grounded_in_context"] < 0.90:
-        gate2_failures.append(
-            f"Judge strictly_grounded_in_context={crit_rates['strictly_grounded_in_context']:.3f} < 0.90"
-        )
-    cal = judge_summary.get("calibration")
-    if isinstance(cal, dict) and cal.get("aligned_items", 0) > 0 and not cal.get("gate_passed", True):
-        gate2_failures.append(
-            f"Judge calibration kappa failed (macro={cal.get('macro_kappa')}, min={cal.get('min_kappa')})"
-        )
+    if ragas_summary["status"] == "incomplete":
+        gate2_failures.append("Ragas scoring incomplete (see ragas.errors)")
+    faithfulness = ragas_summary.get("means", {}).get("faithfulness")
+    if faithfulness is not None and faithfulness < 0.90:
+        gate2_failures.append(f"Ragas mean faithfulness {faithfulness:.3f} < 0.90")
 
     return {
         "report_type": "e2e_eval_gate2",
@@ -357,8 +275,7 @@ def evaluate_e2e_traces(
             "means": ret_agg["means"],
             "bootstrap_cis": ret_cis,
         },
-        "judge": judge_summary,
-        "ragas_deepeval": ragas_summary,
+        "ragas": ragas_summary,
         "latency_ms": {
             "generation_ms": latency_percentiles(gen_latencies),
             "total_ms": latency_percentiles(total_latencies),
@@ -377,7 +294,7 @@ def evaluate_e2e_traces(
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Gate 2 end-to-end RAG evaluation (/chat + sql_validator + cross-family judge + RAGAS)."
+        description="Gate 2 end-to-end RAG evaluation (Ragas answer quality and PostgreSQL-specific checks)."
     )
     parser.add_argument("--dataset", type=Path, default=GOLDEN_DATASET_PATH, help="Path to golden JSONL dataset.")
     parser.add_argument("--manifest", type=Path, default=CORPUS_MANIFEST_PATH, help="Path to corpus_manifest.json.")
@@ -387,12 +304,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--candidate-k", type=int, default=eval_config.default_candidate_k, help="Fusion candidate_k.")
     parser.add_argument("--no-retrieval", action="store_true", help="Disable retrieval during live /chat run.")
     parser.add_argument("--no-pg-fallback", action="store_true", help="Disable read-only PG18 PREPARE SQL fallback.")
-    parser.add_argument("--skip-judge", action="store_true", help="Skip cross-family LLM judge scoring.")
-    parser.add_argument("--judge-provider", default=None, help="Judge provider override ('anthropic' or 'openai').")
-    parser.add_argument("--judge-model", default=None, help="Non-Gemini judge model override.")
-    parser.add_argument("--judge-base-url", default=None, help="Optional OpenAI-compatible judge endpoint URL.")
-    parser.add_argument("--run-ragas", action="store_true", help="Run optional RAGAS/DeepEval adapter over rendered_context.")
-    parser.add_argument("--calibration-file", type=Path, default=None, help=f"Optional human calibration JSONL (e.g. {CALIBRATION_DATASET_PATH}).")
+    parser.add_argument("--skip-ragas", "--skip-judge", action="store_true", help="Run deterministic checks only.")
+    parser.add_argument("--judge-provider", help="Ragas evaluator provider (openai or anthropic).")
+    parser.add_argument("--judge-model", help="Non-Gemini model used by Ragas.")
+    parser.add_argument("--judge-base-url", help="Evaluator API base URL.")
+    parser.add_argument("--ragas-metrics", nargs="+", choices=METRIC_INPUTS, help="Metrics to score (default: faithfulness).")
+    parser.add_argument("--run-ragas", action="store_true", help="Run the original set of four Ragas metrics.")
     parser.add_argument("--offline-traces", type=Path, default=None, help="Replay saved E2E traces JSONL.")
     parser.add_argument("--save-traces", type=Path, default=None, help="Save live E2E traces to JSONL.")
     parser.add_argument("--bootstrap-resamples", type=int, default=eval_config.bootstrap_resamples, help="Bootstrap resamples.")
@@ -401,51 +318,43 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: Sequence[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
+async def _run(args: argparse.Namespace) -> int:
     records = load_dataset(args.dataset, split=args.split, limit=args.limit)
     if not records:
         raise SystemExit(f"No records matched in {args.dataset} (split={args.split!r}).")
 
-    by_cid, by_src = load_manifest_lookup(args.manifest)
-    if args.offline_traces is not None:
-        traces = load_jsonl(args.offline_traces)
-    else:
-        traces = asyncio.run(
-            _collect_e2e_traces(
+    scoring = nullcontext(({}, None, None))
+    if args.run_ragas or not args.skip_ragas:
+        names = args.ragas_metrics or (tuple(METRIC_INPUTS) if args.run_ragas else ("faithfulness",))
+        scoring = open_metrics(names, args.judge_provider, args.judge_model, args.judge_base_url)
+
+    async with scoring as (metrics, provider, model):
+        by_cid, by_src = load_manifest_lookup(args.manifest)
+        if args.offline_traces is not None:
+            traces = load_jsonl(args.offline_traces)
+        else:
+            traces = await _collect_e2e_traces(
                 records,
                 top_k=args.top_k,
                 candidate_k=args.candidate_k,
                 retrieval_enabled=not args.no_retrieval,
             )
-        )
-        if args.save_traces is not None:
-            write_jsonl(args.save_traces, traces)
+            if args.save_traces is not None:
+                write_jsonl(args.save_traces, traces)
 
-    judge: CrossFamilyJudge | None = None
-    if not args.skip_judge:
-        cfg = JudgeEndpointConfig.from_env(
-            provider=args.judge_provider,
-            model=args.judge_model,
-            base_url=args.judge_base_url,
+        report = await evaluate_e2e_traces(
+            records,
+            traces,
+            manifest_by_chunk_id=by_cid,
+            manifest_by_source=by_src,
+            metrics=metrics,
+            use_pg_fallback=not args.no_pg_fallback,
+            top_k=args.top_k,
+            candidate_k=args.candidate_k,
+            bootstrap_resamples=args.bootstrap_resamples,
         )
-        judge = CrossFamilyJudge(cfg)
-
-    cal_records = load_jsonl(args.calibration_file) if args.calibration_file and args.calibration_file.exists() else None
-    report = evaluate_e2e_traces(
-        records,
-        traces,
-        manifest_by_chunk_id=by_cid,
-        manifest_by_source=by_src,
-        judge=judge,
-        skip_judge=args.skip_judge,
-        run_ragas=args.run_ragas,
-        use_pg_fallback=not args.no_pg_fallback,
-        calibration_records=cal_records,
-        top_k=args.top_k,
-        candidate_k=args.candidate_k,
-        bootstrap_resamples=args.bootstrap_resamples,
-    )
+    if metrics:
+        report["ragas"].update(provider=provider, model=model)
     report_path = write_json_report(report, args.output, prefix="e2e_eval", reports_dir=REPORTS_DIR)
     print(
         json.dumps(
@@ -455,14 +364,25 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "reliability": report["reliability"],
                 "deterministic_sql_and_routing": report["deterministic_sql_and_routing"],
                 "retrieval_means": report["retrieval"]["means"],
-                "judge_status": report["judge"].get("status"),
+                "ragas_status": report["ragas"]["status"],
+                "ragas_means": report["ragas"].get("means", {}),
             },
             indent=2,
         )
     )
+    if report["ragas"]["status"] == "incomplete":
+        return 1
     if args.fail_on_gate and not report["gate2"]["passed"]:
         return 1
     return 0
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    try:
+        return asyncio.run(_run(args))
+    except (ImportError, ValueError) as exc:
+        raise SystemExit(str(exc)) from exc
 
 
 if __name__ == "__main__":
