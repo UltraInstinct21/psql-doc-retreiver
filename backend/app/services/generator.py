@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import json
 import logging
+import math
 import re
 import time
 from typing import Any
@@ -26,6 +27,71 @@ def _coerce_text_field(val: Any, *, blank_sentinels: frozenset[str] = frozenset(
     if blank_sentinels and text.lower() in blank_sentinels:
         return ""
     return text
+
+
+_WORD = re.compile(r"(?:--)?\w+(?:[-.=]\w+)*")
+_QUERY_FILLER = frozenset({
+    "the", "and", "for", "with", "from", "that", "this", "what", "when", "where",
+    "which", "who", "why", "how", "can", "could", "should", "would", "must", "may",
+    "might", "will", "does", "did", "done", "are", "was", "were", "been", "being",
+    "have", "has", "had", "not", "but", "into", "onto", "upon", "over", "under",
+    "about", "after", "before", "between", "through", "during", "without", "within",
+    "you", "your", "they", "them", "their", "its", "use", "uses", "used", "using",
+    "run", "running", "make", "get", "also", "still", "only", "both", "each", "more",
+    "most", "other", "some", "such", "than", "then", "while", "whether",
+    "postgres", "postgresql", "pg17", "pg18",
+})
+
+
+def _stem_term(word: str) -> str:
+    """Lightweight suffix normalization for matching inflected query terms in excerpts."""
+    w = word.lstrip("-")
+    for suf in ("ing", "ed"):
+        if len(w) > len(suf) + 3 and w.endswith(suf):
+            base = w[: -len(suf)]
+            if len(base) >= 2 and base[-1] == base[-2] and base[-1] not in "lsz":
+                base = base[:-1]
+            return base
+    for suf in ("es", "s"):
+        if len(w) > len(suf) + 3 and w.endswith(suf):
+            return w[: -len(suf)]
+    return w
+
+
+def _passage(content: str, max_chars: int, query_terms: set[str]) -> str:
+    """Pick the highest TF-IDF contiguous excerpt; ties preserve the earlier passage."""
+    if max_chars <= 0 or len(content) <= max_chars:
+        return content
+    if not query_terms or max_chars < 2:
+        return content[:max_chars]
+    step = max(1, max_chars // 4)
+    last_start = len(content) - max_chars
+    starts = list(range(0, last_start, step))
+    if not starts or starts[-1] != last_start:
+        starts.append(last_start)
+
+    win_counts: list[dict[str, int]] = []
+    df: dict[str, int] = {}
+    for start in starts:
+        counts: dict[str, int] = {}
+        for word in _WORD.findall(content[start : start + max_chars].lower()):
+            stem = _stem_term(word)
+            if stem in query_terms:
+                counts[stem] = counts.get(stem, 0) + 1
+        win_counts.append(counts)
+        for term in counts:
+            df[term] = df.get(term, 0) + 1
+
+    n_win = len(starts)
+    best_start, best_score = 0, -1.0
+    for start, counts in zip(starts, win_counts):
+        score = sum(
+            (1.0 + math.log(tf)) * (math.log((n_win + 1.0) / (df[term] + 0.5)) + 1.0)
+            for term, tf in counts.items()
+        )
+        if score > best_score:
+            best_start, best_score = start, score
+    return content[best_start : best_start + max_chars]
 
 
 @dataclass
@@ -59,12 +125,13 @@ Return JSON only with keys:
 - assumptions
 
 Rules:
-- Answer using the provided context only.
-- If the user asks for SQL, put the query in sql.
+- Ground every technical claim, including flags, defaults, and performance advice, in the provided documentation. Use the history and rewrite only to interpret the question.
+- If the documentation answers only part of the question, answer that part and identify the missing evidence. If the request is outside the documentation, explicitly state that it is outside the scope of the provided PostgreSQL documentation.
+- If the question assumes older PostgreSQL behavior that changed in PostgreSQL 18, explicitly correct the misconception using the exact PostgreSQL 18 flags, keywords, or commands from the documentation.
+- If the question asks how to write or use SQL syntax (or asks for a SQL command/query), put a minimal valid PostgreSQL SQL statement in sql, using placeholder names when needed.
 - If no SQL query applies (conceptual, configuration, CLI, or out-of-scope refusal answers), set sql to "" (never "None", "null", or shell commands).
 - Keep explanation concise and technical.
-- Keep optimization_notes focused on query performance or schema guidance.
-- Keep assumptions explicit and minimal.
+- Leave optimization_notes and assumptions empty unless needed for this answer and supported by the supplied context.
 - Use conversation history for follow-up context.
 - Do not add markdown or code fences.
 """,
@@ -89,9 +156,10 @@ Rules:
             assumptions="",
         )
 
-    def _build_context(self, chunks: list[RetrievedChunk]) -> str:
+    def _build_context(self, chunks: list[RetrievedChunk], query: str = "") -> str:
         if not chunks:
             return ""
+        terms = {_stem_term(w) for w in _WORD.findall(query.lower()) if len(w) >= 3 and w not in _QUERY_FILLER}
         blocks = []
         max_chars = settings.max_context_chars_per_chunk
         # Scores are for the dashboard inspector only — not passed to the LLM
@@ -99,7 +167,7 @@ Rules:
         for chunk in chunks:
             raw_content = (chunk.content or "").strip()
             if raw_content:
-                body = raw_content[:max_chars] if max_chars > 0 else raw_content
+                body = _passage(raw_content, max_chars, terms)
             else:
                 body = (chunk.snippet or "").strip()
             blocks.append(
@@ -160,7 +228,7 @@ Rules:
         chunks: list[RetrievedChunk],
         history: str = "",
     ) -> GenerationTraceResult:
-        rendered_context = self._build_context(chunks)
+        rendered_context = self._build_context(chunks, f"{question} {rewrite.rerank_query}")
         if not self._chain:
             return GenerationTraceResult(
                 answer=self._default_answer(),

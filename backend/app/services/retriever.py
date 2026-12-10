@@ -9,6 +9,7 @@ import os
 import re
 import time
 from functools import lru_cache
+from itertools import combinations
 
 try:
     import torch
@@ -101,6 +102,79 @@ def _min_max_norm(values: dict[str, float]) -> dict[str, float]:
         return {k: 1.0 for k in values}
     span = hi - lo
     return {k: (v - lo) / span for k, v in values.items()}
+
+
+_FTS_STOPWORDS = frozenset({
+    "postgres", "postgresql", "pg", "pg17", "pg18",
+    "what", "when", "where", "which", "who", "whom", "whose", "why", "how",
+    "can", "could", "should", "would", "may", "might", "must", "will", "shall",
+    "do", "does", "did", "done", "is", "are", "was", "were", "be", "been", "being",
+    "have", "has", "had", "get", "gets", "got", "make", "makes", "made",
+    "use", "uses", "used", "using", "need", "needs", "want", "wants",
+    "the", "a", "an", "and", "or", "but", "if", "then", "else", "for", "of",
+    "in", "on", "at", "to", "from", "by", "with", "about", "into", "through",
+    "during", "before", "after", "above", "below", "between", "under", "over",
+    "without", "within", "along", "across", "against", "than", "that", "this",
+    "these", "those", "it", "its", "they", "them", "their", "you", "your", "i", "we",
+    "my", "our", "all", "any", "both", "each", "few", "more", "most", "other",
+    "some", "such", "no", "nor", "not", "only", "own", "same", "so", "too", "very",
+    "just", "still", "also", "while", "instead", "rather", "whether",
+})
+_FTS_IDENT_STOPWORDS = frozenset({"no", "or", "and", "not", "the", "of", "to", "in", "on", "by", "for", "with"})
+
+
+def _fts_query(text: str, *, max_terms: int = 10) -> tuple[str, str, str | None]:
+    """Build phrase-free GIN filter query, ranking query, and exact-identifier regex.
+
+    Avoids quoted/hyphenated phrase operators (<->) in websearch_to_tsquery so PostgreSQL
+    resolves the GIN index without lossy heap rechecks over the 5 multi-MB container rows.
+    """
+    raw_words = list(dict.fromkeys(re.findall(r"(?:--)?\w+(?:[.-]\w+)*", text.lower())))
+    identifiers = [
+        w
+        for w in raw_words
+        if ("_" in w or w.startswith("--") or any(c.isdigit() for c in w))
+        and w not in _FTS_STOPWORDS
+        and not w.isdecimal()
+    ]
+    alnum_tokens = list(dict.fromkeys(re.findall(r"[a-z0-9]+", text.lower())))
+    terms = [w for w in alnum_tokens if w not in _FTS_STOPWORDS and not w.isdecimal() and len(w) > 1]
+    if not terms:
+        terms = [w for w in alnum_tokens if w != "or" and not w.isdecimal()] or [w for w in alnum_tokens if w != "or"]
+    if not terms:
+        return "", "", None
+
+    id_parts: list[str] = []
+    ident_clauses: list[str] = []
+    for ident in identifiers:
+        parts = [
+            t
+            for t in re.findall(r"[a-z0-9]+", ident)
+            if t not in _FTS_IDENT_STOPWORDS and not t.isdecimal() and len(t) > 1
+        ]
+        if parts:
+            ident_clauses.append(" ".join(parts))
+            for part in parts:
+                if part not in id_parts:
+                    id_parts.append(part)
+
+    id_part_set = set(id_parts)
+    ranked_terms = sorted(terms, key=lambda w: (w in id_part_set, len(w)), reverse=True)[:max_terms]
+    rank_query = " OR ".join(ranked_terms)
+
+    clauses = list(ident_clauses)
+    non_id = [w for w in ranked_terms if w not in id_part_set]
+    if len(ranked_terms) >= 2:
+        pair_pool = (id_parts + non_id)[:8]
+        for a, b in combinations(pair_pool, 2):
+            clauses.append(f"{a} {b}")
+    if not clauses:
+        clauses = list(ranked_terms)
+    filter_query = " OR ".join(dict.fromkeys(clauses))
+
+    exact = "|".join(re.escape(w) for w in identifiers)
+    identifier_pattern = rf"(?<![[:alnum:]_])({exact})(?![[:alnum:]_])" if exact else None
+    return filter_query, rank_query, identifier_pattern
 
 
 def _chunk_to_result(
@@ -231,22 +305,35 @@ class RetrieverService:
     async def _fetch_fts_results_with_error(
         self, query: str, limit: int
     ) -> tuple[list[tuple[Document, float]], float, str | None]:
+        filter_query, rank_query, identifier_pattern = _fts_query(query)
+        if not filter_query:
+            return [], 0.0, None
         db_url = settings.connection_string.replace("postgresql+asyncpg://", "postgresql://")
         conn = None
         started = time.perf_counter()
         try:
             conn = await asyncpg.connect(db_url)
+            # The five oversized TOC containers duplicate their indexed child sections.
             rows = await conn.fetch(
                 f"""
+                WITH q AS (
+                    SELECT websearch_to_tsquery('english', $1) AS filt,
+                           websearch_to_tsquery('english', $2) AS terms
+                )
                 SELECT content, langchain_metadata,
-                       ts_rank_cd(to_tsvector('english', content), websearch_to_tsquery('english', $1)) as rank
-                FROM {settings.table_name}
-                WHERE to_tsvector('english', content) @@ websearch_to_tsquery('english', $1)
-                ORDER BY rank DESC
-                LIMIT $2;
+                       ts_rank(to_tsvector('english', content), q.terms, 1)
+                       + ts_rank(to_tsvector('english', coalesce(langchain_metadata->>'heading', '')), q.terms)
+                       + CASE WHEN $4::text IS NOT NULL AND content ~* $4 THEN 1.0 ELSE 0.0 END AS rank
+                FROM {settings.table_name}, q
+                WHERE octet_length(content) <= 100000
+                  AND to_tsvector('english', content) @@ q.filt
+                ORDER BY rank DESC, langchain_id
+                LIMIT $3;
                 """,
-                query,
+                filter_query,
+                rank_query,
                 limit,
+                identifier_pattern,
             )
             elapsed_ms = (time.perf_counter() - started) * 1000.0
         except Exception as exc:
@@ -366,28 +453,27 @@ class RetrieverService:
         vector_scores = {ident: norm_vector.get(ident, 0.0) for ident in doc_map}
         fts_scores = {ident: norm_fts.get(ident, 0.0) for ident in doc_map}
 
-        # Weighted-sum fusion weights based on query intent
-        intent_lower = intent.lower().strip() if intent else "conceptual"
-        if intent_lower in ("sql_syntax", "api_lookup", "configuration", "entity", "code", "syntax"):
-            v_weight = 0.4
-            f_weight = 0.6
-        elif intent_lower in ("conceptual", "definition", "explanation"):
-            v_weight = 0.7
-            f_weight = 0.3
-        else:
-            v_weight = 0.5
-            f_weight = 0.5
+        vector_only_ids = sorted(best_distance, key=lambda i: best_distance[i])
+        fts_only_ids = sorted(best_fts, key=lambda i: best_fts[i], reverse=True)
+        vector_rank_map = {ident: rank for rank, ident in enumerate(vector_only_ids, start=1)}
+        fts_rank_map = {ident: rank for rank, ident in enumerate(fts_only_ids, start=1)}
 
+        # Weighted Reciprocal Rank Fusion (k=60, 0.70 vector + 0.30 FTS), normalized
+        # by (k + 1) so scores stay in [0, 1] (rank-1 in both branches = 1.0).
+        rrf_k = 60.0
+        v_weight = 0.70
+        f_weight = 0.30
         fusion_scores = {
-            ident: v_weight * vector_scores[ident] + f_weight * fts_scores[ident]
+            ident: (
+                (v_weight * ((rrf_k + 1.0) / (rrf_k + vector_rank_map[ident])) if ident in vector_rank_map else 0.0)
+                + (f_weight * ((rrf_k + 1.0) / (rrf_k + fts_rank_map[ident])) if ident in fts_rank_map else 0.0)
+            )
             for ident in doc_map
         }
 
         # Sort by fusion score descending, keep full union + truncated candidate pool
         full_fusion_idents = sorted(fusion_scores, key=lambda i: fusion_scores[i], reverse=True)
         ranked_idents = full_fusion_idents[:candidate_k]
-        vector_only_ids = sorted(best_distance, key=lambda i: best_distance[i])
-        fts_only_ids = sorted(best_fts, key=lambda i: best_fts[i], reverse=True)
         fusion_ms = (time.perf_counter() - fusion_start) * 1000.0
 
         return _CandidatePool(
@@ -436,7 +522,30 @@ class RetrieverService:
             latency_ms = (time.perf_counter() - started) * 1000.0
             raw_by_ident = {ident: float(rerank_raw_list[i]) for i, ident in enumerate(ranked_idents)}
             norm_by_ident = _min_max_norm(raw_by_ident)
-            order = sorted(range(len(docs)), key=lambda i: raw_by_ident[ranked_idents[i]], reverse=True)[:top_k]
+            bge_top_indices = sorted(range(len(docs)), key=lambda i: raw_by_ident[ranked_idents[i]], reverse=True)[:top_k]
+
+            # Reorder only the final top_k BGE selections using RRF(bge_rank, vector_rank)
+            # so full-document dense ranking can rescue canonical sections truncated at BGE's 512-token limit.
+            if best_distance:
+                vec_order = sorted(best_distance, key=lambda ident: best_distance[ident])
+                vec_rank_map = {ident: r for r, ident in enumerate(vec_order, start=1)}
+                rrf_k = 60.0
+                bge_rank_in_top = {idx: r for r, idx in enumerate(bge_top_indices, start=1)}
+                order = sorted(
+                    bge_top_indices,
+                    key=lambda idx: (
+                        (1.0 / (rrf_k + bge_rank_in_top[idx]))
+                        + (
+                            1.0 / (rrf_k + vec_rank_map[ranked_idents[idx]])
+                            if ranked_idents[idx] in vec_rank_map
+                            else 0.0
+                        ),
+                        raw_by_ident[ranked_idents[idx]],
+                    ),
+                    reverse=True,
+                )
+            else:
+                order = bge_top_indices
             results = []
             for final_rank, i in enumerate(order, start=1):
                 ident = ranked_idents[i]

@@ -35,12 +35,6 @@ class EvalConfig:
     reranker_timeout_s: float = float(os.getenv("EVAL_RERANKER_TIMEOUT_S", "30.0"))
     embedding_model: str = os.getenv("EVAL_EMBEDDING_MODEL", "qwen3-embedding:8b")
 
-    # Cross-family judge configuration (eval_plan.md §4.5C)
-    judge_model: str = os.getenv("EVAL_JUDGE_MODEL", "claude-sonnet-4-20250514")
-    judge_temperature: float = 0.0
-    judge_min_macro_kappa: float = 0.75
-    judge_min_criterion_kappa: float = 0.70
-
     # Statistical rigor parameters (eval_plan.md §6.1)
     bootstrap_resamples: int = 5000
     bootstrap_seed: int = 42

@@ -1,8 +1,9 @@
 # Evaluation & test-only dependencies (in addition to backend/requirements.txt)
 pytest
 pytest-asyncio
-ragas
-deepeval
+ragas==0.4.4
+openai
+anthropic
 pglast
 sqlglot
 scipy

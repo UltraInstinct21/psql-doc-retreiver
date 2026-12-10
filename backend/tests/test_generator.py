@@ -57,6 +57,19 @@ class TestAnswerGenerator(unittest.TestCase):
         # Scores must not leak into LLM context
         self.assertNotIn("0.99", rendered)
 
+    def test_build_context_selects_query_relevant_passage_from_long_chunk(self) -> None:
+        gen = _build_offline_generator()
+        intro = "General cluster options overview. " * 30
+        target = "Directory --swap mode recommends --sync-method=fsync when swapping directories. "
+        tail = "Additional unrelated options text. " * 10
+        chunk = _chunk(content=intro + target + tail, title="Options", source="options.json")
+
+        with patch.object(generator_mod, "settings", SimpleNamespace(max_context_chars_per_chunk=320)):
+            rendered = gen._build_context([chunk], query="How do I run pg_upgrade using directory swapping?")
+
+        self.assertIn("--sync-method=fsync", rendered)
+        self.assertIn("--swap", rendered)
+
     def test_parse_payload_regex_fence_and_error_fallbacks(self) -> None:
         gen = _build_offline_generator()
 
