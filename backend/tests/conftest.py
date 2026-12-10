@@ -241,12 +241,13 @@ class FakeAsyncpgConnection:
         self.fetch_error = fetch_error
         self.closed = False
         self.close_calls = 0
-        self.fetch_calls: list[tuple[str, str, int]] = []
+        self.fetch_calls: list[tuple[Any, ...]] = []
 
-    async def fetch(self, sql: str, query: str, limit: int) -> list[dict[str, Any]]:
-        self.fetch_calls.append((sql, query, limit))
+    async def fetch(self, sql: str, *args: Any) -> list[dict[str, Any]]:
+        self.fetch_calls.append((sql, *args))
         if self.fetch_error is not None:
             raise self.fetch_error
+        limit = next((a for a in args if isinstance(a, int)), len(self.rows))
         return list(self.rows[:limit])
 
     async def close(self) -> None:

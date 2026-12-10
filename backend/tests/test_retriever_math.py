@@ -13,6 +13,7 @@ from backend.app.services.retriever import (
     RetrieverService,
     _distance_to_similarity,
     _doc_identity,
+    _fts_query,
     _kendall_tau,
     _min_max_norm,
     _overlap_at_k,
@@ -84,38 +85,77 @@ class TestRetrieverMathHelpers(unittest.TestCase):
         # top-3: {a,b,c} & {a,d,e} = {a}, union size 5 -> 1/5
         self.assertAlmostEqual(_overlap_at_k(["a", "b", "c"], ["a", "d", "e"], 3), 0.2)
 
+    def test_fts_query_builds_phrase_free_quorum_and_identifier_regex(self) -> None:
+        self.assertEqual(_fts_query("   ???  "), ("", "", None))
+
+        filt, rank_q, pat = _fts_query("How does --no-data-checksums affect initdb and io_method in PostgreSQL 18?")
+        # No double quotes or leading hyphens in GIN websearch queries (avoids <-> recheck and negation)
+        self.assertNotIn('"', filt)
+        self.assertNotIn("--", filt)
+        self.assertIn("data checksums", filt)
+        self.assertIn("io method", filt)
+        self.assertIn("initdb", rank_q)
+        self.assertIsNotNone(pat)
+        # Pattern uses PostgreSQL POSIX word boundaries around escaped identifiers
+        self.assertTrue((pat or "").startswith("(?<![[:alnum:]_])("))
+        self.assertTrue((pat or "").endswith(")(?![[:alnum:]_])"))
+        self.assertIn(r"\-\-no\-data\-checksums", pat or "")
+        self.assertIn("io_method", pat or "")
+
+        # Multi-term conceptual query without identifiers produces 2-of-N pairs
+        filt2, rank2, pat2 = _fts_query("When can composite b-tree index filter trailing column?")
+        self.assertIsNone(pat2)
+        self.assertIn(" OR ", filt2)
+        self.assertIn("composite", rank2)
+
 
 class TestRetrieverAsyncBehavior(unittest.IsolatedAsyncioTestCase):
-    async def test_fixed_intent_weights_all_seven_intents(self) -> None:
+    async def test_wrrf_fusion_weights_and_rank_decay(self) -> None:
+        doc_both = make_doc("both branches", heading="BothDoc", chunk_id="both-1")
         doc_vec = make_doc("vector only content", heading="VecDoc", chunk_id="vec-only")
         doc_fts = make_doc("fts only content", heading="FtsDoc", chunk_id="fts-only")
 
-        expected_weights = {
-            "sql_syntax": (0.4, 0.6),
-            "api_lookup": (0.4, 0.6),
-            "configuration": (0.4, 0.6),
-            "entity": (0.4, 0.6),
-            "code": (0.4, 0.6),
-            "syntax": (0.4, 0.6),
-            "conceptual": (0.7, 0.3),
-            "definition": (0.7, 0.3),
-            "explanation": (0.7, 0.3),
-            "how_to": (0.5, 0.5),
-            "debugging": (0.5, 0.5),
-            "unknown_intent": (0.5, 0.5),
-        }
-
-        for intent, (v_w, f_w) in expected_weights.items():
+        for intent in ("sql_syntax", "configuration", "conceptual", "how_to", "unknown_intent"):
             svc = RetrieverService()
             svc._initialized = True
-            svc._store = FakeVectorStore(default_results=[(doc_vec, 0.1)])
+            svc._store = FakeVectorStore(default_results=[(doc_both, 0.1), (doc_vec, 0.2)])
             svc._fetch_fts_results_with_error = AsyncMock(  # type: ignore[method-assign]
-                return_value=([(doc_fts, 0.9)], 1.0, None)
+                return_value=([(doc_both, 0.9), (doc_fts, 0.5)], 1.0, None)
             )
             pool = await svc._collect_candidates(["test query"], intent=intent, candidate_k=10)
-            # Single-item branch min-max normalizes to 1.0; missing branch gets 0.0.
-            self.assertAlmostEqual(pool.fusion_scores["vec-only"], v_w, msg=f"intent={intent}")
-            self.assertAlmostEqual(pool.fusion_scores["fts-only"], f_w, msg=f"intent={intent}")
+            # Rank 1 in both branches normalizes to 1.0 (0.70 + 0.30).
+            self.assertAlmostEqual(pool.fusion_scores["both-1"], 1.0, msg=f"intent={intent}")
+            # Rank 2 in vector only -> 0.70 * (61 / 62)
+            self.assertAlmostEqual(pool.fusion_scores["vec-only"], 0.70 * (61.0 / 62.0), msg=f"intent={intent}")
+            # Rank 2 in FTS only -> 0.30 * (61 / 62)
+            self.assertAlmostEqual(pool.fusion_scores["fts-only"], 0.30 * (61.0 / 62.0), msg=f"intent={intent}")
+            self.assertEqual(pool.ranked_idents, ["both-1", "vec-only", "fts-only"])
+
+    async def test_bge_top_k_reordering_combines_bge_and_vector_rank_within_top_k_only(self) -> None:
+        d1 = make_doc("overview snippet", heading="Overview", chunk_id="c-overview")
+        d2 = make_doc("canonical section", heading="19.4.5. I/O", chunk_id="c-io")
+        d3 = make_doc("outside top 2", heading="Outside", chunk_id="c-outside")
+
+        svc = RetrieverService()
+        svc._initialized = True
+        # Vector ranks: c-io=#1 (0.05), c-outside=#2 (0.06), c-overview=#3 (0.40)
+        svc._store = FakeVectorStore(default_results=[(d2, 0.05), (d3, 0.06), (d1, 0.40)])
+        svc._fetch_fts_results_with_error = AsyncMock(return_value=([], 1.0, None))  # type: ignore[method-assign]
+        # Fusion order is [c-io, c-outside, c-overview].
+        # BGE scores: c-overview=0.90 (bge#1), c-io=0.80 (bge#2), c-outside=0.10 (bge#3, dropped at top_k=2).
+        fake_bge = _FakeBGEReranker(scores=[0.80, 0.10, 0.90])
+
+        with patch.object(retriever_mod, "_build_reranker", return_value=fake_bge):
+            chunks, _ = await svc.retrieve_with_trace(
+                search_queries=["io_method"],
+                rerank_query="io_method",
+                top_k=2,
+                candidate_k=3,
+            )
+
+        # c-outside must NOT enter top_k=2; within top 2, c-io (bge#2 + vec#1) beats c-overview (bge#1 + vec#3).
+        self.assertEqual([c.chunk_id for c in chunks], ["c-io", "c-overview"])
+        self.assertEqual([c.rank for c in chunks], [1, 2])
 
     async def test_fetch_fts_results_closes_connection_on_error_and_parses_rows(self) -> None:
         svc = RetrieverService()
